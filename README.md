@@ -1,0 +1,68 @@
+# Mahjong Nagyi
+
+[English version](README.en.md)
+
+Mahjong párkereső (pasziánsz) Androidra, **gyengénlátóknak tervezve**: nagy kövek, erős kontraszt,
+nagy betűk és gombok, nincs időkorlát, és **minden szint biztosan végigvihető**. Eredetileg egy
+nagymamának készült, akinek nagyon gyenge a látása.
+
+> **Letöltés:** az aláírt APK a [kiadások oldalán](https://github.com/X1wer/Mahjong-Nagyi/releases/latest)
+> érhető el (`MahjongNagyi-<verzió>.apk`). A [RepoShelf](https://github.com/X1wer/reposhelf) alkalmazás
+> katalógusában is megtalálható, onnan telepíthető és frissíthető. A GitHub Actions csak tesztel és
+> **debug APK-t** készít; a kiadás aláírása a repón kívül történik (a kulcs soha nem kerül ide).
+
+## Funkciók
+
+- **121 kézzel összerakott szint** (6 kőtől 70-ig, 1–5 réteg), utána végtelenül folytatódik.
+  Minden osztás megoldható: a gép előbb maga „végigjátssza” az állást, és csak így rakja ki a köveket.
+  A legtöbb szinten minden képből csak két kő van, ott zsákutcába sem lehet jutni.
+- **Nagy kövek:** egy sorban legfeljebb 5 kő, legfeljebb 6 sor, így a kövek telefonon is nagyok maradnak.
+- **Jól látható jelzések:** a levehetetlen kövek sötétebbek, a kiválasztott kő vastag sárga keretet kap,
+  a súgó villogó kék kerettel mutat egy párt. Az üzenetek („Ezt a követ még nem lehet levenni.”) nagy
+  betűvel, a tábla fölötti sávban jelennek meg.
+- **Két kőkészlet** a Beállításokban: *Képek* (24 egyszerű, színes, vastag körvonalú rajz: szív, nap,
+  csepp, ház, gomba…) és *Hagyományos* (körök, bambuszok, írásjelek, szelek, sárkányok).
+- **Súgó** (lehetőleg olyan párt mutat, amely nem vezet zsákutcába), **Vissza** (korlátlan), **Keverés** (mindig
+  megoldható állást ad; ha kell, át is rakja a köveket).
+- Könnyített szabály (elég, ha a kövön nincs másik kő), három háttér (zöld, sötét, világos), hangok,
+  rezgés – mind kikapcsolható.
+- Játék közben nem sötétül el a képernyő; minden lépés után ment, ott folytatható, ahol abbamaradt.
+- A betűk akkor sem lógnak ki, ha a telefonon nagy betűméret van beállítva.
+- Magyar és angol felület (a telefon nyelvét követi, minden más nyelven magyar).
+- Teljesen offline: nincs internet-hozzáférés, reklám, analitika, fiók vagy engedélykérés.
+
+## Követelmények
+
+Android 7.0 (API 24) vagy újabb. Álló helyzetben fut. Kipróbálva Android 9 és Android 17 emulátoron.
+
+## Telepítés
+
+1. Töltsd le a `MahjongNagyi-<verzió>.apk` fájlt a [kiadások oldaláról](https://github.com/X1wer/Mahjong-Nagyi/releases/latest),
+   vagy telepítsd a [RepoShelf](https://github.com/X1wer/reposhelf) alkalmazásból.
+2. Nyisd meg a telefonon. Ha kéri, engedélyezd az „Ismeretlen alkalmazások telepítése” lehetőséget annak
+   az alkalmazásnak, amelyikkel megnyitottad.
+3. Az ikon felirata: **Mahjong**.
+
+Az APK ellenőrzése: a kiadás mellett lévő `SHA256SUMS` fájl tartalmazza az ujjlenyomatát.
+Az aláíró tanúsítvány SHA-256 ujjlenyomata:
+`15e79b9b2b9633c9d75a226d03edb489d3f013df3410df58d45aba2616a07dde`
+
+## Fordítás
+
+- JDK 21 (pl. az Android Studio beépített JBR-je), Android SDK 37.
+- Tesztek és debug APK: `./gradlew testDebugUnitTest assembleDebug`
+- Release APK: `./gradlew assembleRelease` – aláírás csak a `RELEASE_KEYSTORE_FILE`,
+  `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD` környezeti változókkal,
+  ezek nélkül aláíratlan APK készül.
+- A hangeffektusok újragenerálása: `python tools/make_sounds.py`
+
+## Felépítés
+
+- `game/` – szabályok (`Model.kt`), megoldható osztás és keverés (`Dealer.kt`), megoldó a súgóhoz
+  (`Solver.kt`), szintek (`Levels.kt`), mentés (`SaveFormat.kt`); JVM-tesztekkel.
+- `ui/` – Jetpack Compose képernyők, a tábla rajzolása (`BoardView.kt`) és a kövek képei (`FaceArt.kt`,
+  minden kép kódból rajzolva, külső grafika nélkül).
+
+## Licenc
+
+[GPL-3.0](LICENSE). A képek és a hangok saját készítésűek, a forráskód része.

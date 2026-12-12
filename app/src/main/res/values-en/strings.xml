@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mahjong</string>
+
+    <string name="level_n">Level %1$d</string>
+    <string name="play">Play</string>
+    <string name="continue_game">Continue</string>
+    <string name="levels">Levels</string>
+    <string name="settings">Settings</string>
+    <string name="help">How to play</string>
+    <string name="back">Back</string>
+    <string name="menu">Menu</string>
+    <plurals name="pairs_left">
+        <item quantity="one">%1$d pair left</item>
+        <item quantity="other">%1$d pairs left</item>
+    </plurals>
+
+    <string name="action_hint">Hint</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_shuffle">Shuffle</string>
+
+    <string name="msg_not_free">This tile cannot be taken yet.</string>
+    <string name="msg_not_same">These two tiles are not the same.</string>
+    <string name="msg_shuffled">The tiles have been shuffled.</string>
+    <string name="msg_relocated">The tiles were moved so that you can go on.</string>
+    <string name="msg_nothing_to_undo">Nothing to undo.</string>
+    <string name="msg_hint">These two tiles match!</string>
+    <string name="msg_no_pairs">No pair can be taken. Press Shuffle!</string>
+
+    <string name="stuck_title">No more moves</string>
+    <string name="stuck_text">There are no two matching free tiles. Shall I shuffle the tiles?</string>
+    <string name="stuck_undo">Undo a move</string>
+
+    <string name="win_title">Well done!</string>
+    <string name="win_text">Level %1$d complete!</string>
+    <string name="next_level">Next level</string>
+
+    <string name="tileset_title">Tile pictures</string>
+    <string name="tileset_pictures">Pictures</string>
+    <string name="tileset_classic">Traditional</string>
+    <string name="highlight_title">Highlight free tiles</string>
+    <string name="highlight_desc">Tiles you can take are bright, the others darker.</string>
+    <string name="easy_title">Easier rule</string>
+    <string name="easy_desc">Every tile with nothing on top can be taken. The sides do not matter.</string>
+    <string name="sound_title">Sounds</string>
+    <string name="vibration_title">Vibration</string>
+    <string name="background_title">Background</string>
+    <string name="bg_green">Green</string>
+    <string name="bg_dark">Dark</string>
+    <string name="bg_light">Light</string>
+
+    <string name="level_locked">locked</string>
+    <string name="level_done">done</string>
+
+    <string name="help_1">Take all tiles off the board, two at a time.</string>
+    <string name="help_2">Find two tiles that are the same. Tap one (it gets a yellow frame), then the other. Both disappear.</string>
+    <string name="help_3">Only free tiles can be taken. A tile is free when nothing lies on it and its left or right side is open.</string>
+    <string name="help_example">In this row the two end tiles are free, the middle one is not:</string>
+    <string name="free_label">free</string>
+    <string name="blocked_label">not free</string>
+    <string name="help_4">Free tiles are bright, the others darker. This can be turned off in Settings.</string>
+    <string name="help_5">If you cannot find a pair, press Hint: a blue frame shows two tiles that match.</string>
+    <string name="help_6">Undo takes back the last move. Shuffle mixes the tiles that are left.</string>
+    <string name="help_7">Every level can be finished, there is no time limit, and the game remembers where you are.</string>
+</resources>

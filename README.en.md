@@ -1,0 +1,65 @@
+# Mahjong Nagyi
+
+[Magyar változat](README.md)
+
+Mahjong solitaire for Android, **designed for people with low vision**: big tiles, strong contrast,
+large text and buttons, no time limit, and **every level can be finished**. It was first made for a
+grandmother ("nagyi" in Hungarian) whose eyesight is very weak.
+
+> **Download:** the signed APK is on the [releases page](https://github.com/X1wer/Mahjong-Nagyi/releases/latest)
+> (`MahjongNagyi-<version>.apk`). It is also listed in the [RepoShelf](https://github.com/X1wer/reposhelf)
+> catalog, which can install and update it. GitHub Actions only tests and builds a **debug APK**; release
+> signing happens outside the repository (the key is never stored here).
+
+## Features
+
+- **121 hand-made levels** (from 6 to 70 tiles, 1–5 layers), then it goes on endlessly. Every deal is
+  solvable: the game first plays the layout through itself and only then places the pictures. On most
+  levels each picture appears on exactly two tiles, so there are no dead ends at all.
+- **Big tiles:** at most 5 tiles in a row and 6 rows, so the tiles stay large on a phone.
+- **Clear signals:** tiles that cannot be taken are darker, the selected tile gets a thick yellow frame,
+  the hint shows a pair with a pulsing blue frame. Messages ("This tile cannot be taken yet.") appear in
+  large type in a band above the board.
+- **Two tile sets** in Settings: *Pictures* (24 simple, colourful drawings with thick outlines: heart,
+  sun, drop, house, mushroom…) and *Traditional* (dots, bamboo, characters, winds, dragons).
+- **Hint** (prefers a pair that does not lead into a dead end), **Undo** (unlimited), **Shuffle** (always
+  gives a solvable position; moves the tiles if needed).
+- Easier rule (a tile is free when nothing lies on it), three backgrounds (green, dark, light), sounds,
+  vibration – all optional.
+- The screen stays on during a game; the game is saved after every move and continues where it stopped.
+- Text stays inside the buttons even with a large system font size.
+- Hungarian and English (follows the phone's language; Hungarian for any other language).
+- Fully offline: no internet access, ads, analytics, account or permissions.
+
+## Requirements
+
+Android 7.0 (API 24) or newer. Portrait only. Tested on Android 9 and Android 17 emulators.
+
+## Installing
+
+1. Download `MahjongNagyi-<version>.apk` from the [releases page](https://github.com/X1wer/Mahjong-Nagyi/releases/latest),
+   or install it from the [RepoShelf](https://github.com/X1wer/reposhelf) app.
+2. Open it on the phone. If asked, allow "Install unknown apps" for the app you opened it with.
+3. The launcher label is **Mahjong**.
+
+To check the APK, see the `SHA256SUMS` file next to it in the release. SHA-256 fingerprint of the
+signing certificate: `15e79b9b2b9633c9d75a226d03edb489d3f013df3410df58d45aba2616a07dde`
+
+## Building
+
+- JDK 21 (for example Android Studio's bundled JBR), Android SDK 37.
+- Tests and debug APK: `./gradlew testDebugUnitTest assembleDebug`
+- Release APK: `./gradlew assembleRelease` – signed only when `RELEASE_KEYSTORE_FILE`,
+  `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD` are set; otherwise unsigned.
+- Regenerate the sound effects: `python tools/make_sounds.py`
+
+## Layout
+
+- `game/` – rules (`Model.kt`), solvable deals and shuffles (`Dealer.kt`), the solver behind the hint
+  (`Solver.kt`), levels (`Levels.kt`), saving (`SaveFormat.kt`); covered by JVM tests.
+- `ui/` – Jetpack Compose screens, board drawing (`BoardView.kt`) and the tile pictures (`FaceArt.kt`,
+  every picture drawn in code, no external artwork).
+
+## Licence
+
+[GPL-3.0](LICENSE). The pictures and sounds are original and part of the source code.

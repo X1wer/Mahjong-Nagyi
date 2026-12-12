@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mahjong</string>
+
+    <string name="level_n">%1$d. szint</string>
+    <string name="play">Játék</string>
+    <string name="continue_game">Folytatás</string>
+    <string name="levels">Szintek</string>
+    <string name="settings">Beállítások</string>
+    <string name="help">Játékszabály</string>
+    <string name="back">Vissza</string>
+    <string name="menu">Menü</string>
+    <plurals name="pairs_left">
+        <item quantity="one">Még %1$d pár</item>
+        <item quantity="other">Még %1$d pár</item>
+    </plurals>
+
+    <string name="action_hint">Súgó</string>
+    <string name="action_undo">Vissza</string>
+    <string name="action_shuffle">Keverés</string>
+
+    <string name="msg_not_free">Ezt a követ még nem lehet levenni.</string>
+    <string name="msg_not_same">Ez a két kő nem egyforma.</string>
+    <string name="msg_shuffled">Összekevertem a köveket.</string>
+    <string name="msg_relocated">Átraktam a köveket, hogy tovább tudj játszani.</string>
+    <string name="msg_nothing_to_undo">Nincs mit visszavonni.</string>
+    <string name="msg_hint">Ez a két kő összeillik!</string>
+    <string name="msg_no_pairs">Nincs levehető pár. Nyomd meg a Keverés gombot!</string>
+
+    <string name="stuck_title">Elakadtál</string>
+    <string name="stuck_text">Most nincs két egyforma szabad kő. Összekeverjem a köveket?</string>
+    <string name="stuck_undo">Lépés vissza</string>
+
+    <string name="win_title">Ügyes vagy!</string>
+    <string name="win_text">%1$d. szint – kész!</string>
+    <string name="next_level">Következő szint</string>
+
+    <string name="tileset_title">Kövek képei</string>
+    <string name="tileset_pictures">Képek</string>
+    <string name="tileset_classic">Hagyományos</string>
+    <string name="highlight_title">Szabad kövek kiemelése</string>
+    <string name="highlight_desc">A levehető kövek világosak, a többi sötétebb.</string>
+    <string name="easy_title">Könnyített szabály</string>
+    <string name="easy_desc">Minden kő levehető, amin nincs másik kő. Az oldalak nem számítanak.</string>
+    <string name="sound_title">Hangok</string>
+    <string name="vibration_title">Rezgés</string>
+    <string name="background_title">Háttér</string>
+    <string name="bg_green">Zöld</string>
+    <string name="bg_dark">Sötét</string>
+    <string name="bg_light">Világos</string>
+
+    <string name="level_locked">zárolva</string>
+    <string name="level_done">kész</string>
+
+    <string name="help_1">Vedd le az összes követ a tábláról, párosával.</string>
+    <string name="help_2">Keress két egyforma követ. Koppints az egyikre (sárga keretet kap), majd a másikra. Ekkor mindkettő eltűnik.</string>
+    <string name="help_3">Csak szabad követ lehet levenni. Egy kő akkor szabad, ha nincs rajta másik kő, és a bal vagy a jobb oldala üres.</string>
+    <string name="help_example">Ebben a sorban a két szélső kő szabad, a középső nem:</string>
+    <string name="free_label">szabad</string>
+    <string name="blocked_label">nem szabad</string>
+    <string name="help_4">A szabad kövek világosak, a többi sötétebb. Ezt a Beállításokban ki lehet kapcsolni.</string>
+    <string name="help_5">Ha nem találsz párt, nyomd meg a Súgó gombot: kék kerettel megmutatja, melyik kettő illik össze.</string>
+    <string name="help_6">A Vissza gomb visszavonja az utolsó lépést. A Keverés gomb összekeveri a megmaradt köveket.</string>
+    <string name="help_7">Minden szint végigvihető, nincs időkorlát, és a játék megjegyzi, hol tartasz.</string>
+</resources>
