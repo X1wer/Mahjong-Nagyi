@@ -16,8 +16,13 @@ nagymamának készült, akinek nagyon gyenge a látása.
 - **187 piramis-szint** (8 kőtől 74-ig, 2–5 réteg): a kövek már az első szinttől piramisba vannak rakva.
   Minden réteg fél kővel elcsúszva ül az alatta lévőn, így egy felső kő két vagy négy alsót takar félig,
   és felfelé egyre kisebbek a rétegek. Utána végtelenül folytatódik.
-  Minden osztás megoldható: a gép előbb maga „végigjátssza” az állást, és csak így rakja ki a köveket.
-  A legtöbb szinten minden képből csak két kő van, ott zsákutcába sem lehet jutni.
+- **Egyszerű szabály:** egy kő akkor levehető, ha nem fekszik rajta másik kő, még részben sem; hogy mellette
+  mi van, az nem számít.
+- **Nincs zsákutca:** ha egy képből több pár van (például 4 napocska), bármelyik kettő összeillik, és akárhogy
+  párosítasz, a szint végigvihető marad. A gép úgy osztja ki a képeket, hogy ez mindig igaz legyen: maga
+  „lebontja” a piramist körönként, mindig csak szabad köveket véve, és egy kép minden példánya ugyanabba a
+  körbe kerül. Bármely állásban a legkorábbi még meglévő kör kövei szabadok, és mindegyik képükből páros
+  szám maradt, tehát mindig van két egyforma szabad kő.
 - **Nagy kövek:** egy sorban legfeljebb 5 kő, legfeljebb 6 sor, így a kövek telefonon is nagyok maradnak.
   Egymás mellett legfeljebb egy réteg a különbség, így egy levehető kő képébe sem lóg bele a szomszédja.
 - **Jól látható jelzések:** a levehető kövek fehérek, vastag kerettel; a többi szürkés, de a képük teljes
@@ -26,10 +31,9 @@ nagymamának készült, akinek nagyon gyenge a látása.
   betűvel, a tábla fölötti sávban jelennek meg.
 - **Két kőkészlet** a Beállításokban: *Képek* (24 egyszerű, színes, vastag körvonalú rajz: szív, nap,
   csepp, ház, gomba…) és *Hagyományos* (körök, bambuszok, írásjelek, szelek, sárkányok).
-- **Súgó** (lehetőleg olyan párt mutat, amely nem vezet zsákutcába), **Vissza** (korlátlan), **Keverés** (mindig
-  megoldható állást ad; ha kell, át is rakja a köveket).
-- Könnyített szabály (elég, ha a kövön nincs másik kő), három háttér (zöld, sötét, világos), hangok,
-  rezgés – mind kikapcsolható.
+- **Súgó** (a legfelső levehető párt mutatja), **Vissza** (korlátlan), **Keverés** (ugyanilyen zsákutcamentes
+  állást ad; ha kell, át is rakja a köveket).
+- Három háttér (zöld, sötét, világos), hangok, rezgés – mind kikapcsolható.
 - Játék közben nem sötétül el a képernyő; minden lépés után ment, ott folytatható, ahol abbamaradt.
 - A betűk akkor sem lógnak ki, ha a telefonon nagy betűméret van beállítva.
 - Magyar és angol felület (a telefon nyelvét követi, minden más nyelven magyar).
@@ -62,8 +66,8 @@ Az aláíró tanúsítvány SHA-256 ujjlenyomata:
 
 ## Felépítés
 
-- `game/` – szabályok (`Model.kt`), megoldható osztás és keverés (`Dealer.kt`), megoldó a súgóhoz
-  (`Solver.kt`), szintek (`Levels.kt`), mentés (`SaveFormat.kt`); JVM-tesztekkel.
+- `game/` – szabályok és súgó (`Model.kt`), zsákutcamentes osztás és keverés (`Dealer.kt`), szintek
+  (`Levels.kt`), mentés (`SaveFormat.kt`); JVM-tesztekkel (minden szinten véletlen párosítású próbajátékok).
 - `ui/` – Jetpack Compose képernyők, a tábla rajzolása (`BoardView.kt`) és a kövek képei (`FaceArt.kt`,
   minden kép kódból rajzolva, külső grafika nélkül).
 

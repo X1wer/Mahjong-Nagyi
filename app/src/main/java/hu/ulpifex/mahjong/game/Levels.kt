@@ -1,7 +1,6 @@
 package hu.ulpifex.mahjong.game
 
 import kotlin.math.abs
-import kotlin.random.Random
 
 /**
  * How each layer is shifted against the one below. It is always half a tile, so every raised tile rests on
@@ -146,7 +145,7 @@ object Levels {
         // free at the start, no order that strands a tile).
         while (layers.isNotEmpty()) {
             val slots = evenOut(layers.flatten())
-            if (slots.isNotEmpty() && Dealer.removalPairs(slots, Random(1)) != null) return normalise(slots)
+            if (slots.isNotEmpty() && Dealer.canBeCleared(slots)) return normalise(slots)
             layers.removeAt(layers.lastIndex)
         }
         return null

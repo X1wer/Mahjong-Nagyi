@@ -85,11 +85,11 @@ fun GameScreen(vm: AppViewModel) {
         onDispose { view.keepScreenOn = false }
     }
 
-    val easy = settings.easyRules
     val board = remember(game.tiles) { Board(game.tiles) }
-    val freeIds = remember(game.tiles, easy) { board.freeIds(easy) }
-    val stuck = remember(game.tiles, easy, game.won) {
-        !game.won && game.tiles.isNotEmpty() && board.availablePairs(easy).isEmpty()
+    val freeIds = remember(game.tiles) { board.freeIds() }
+    // Cannot happen with our deals; only a game saved by an older version could get here.
+    val stuck = remember(game.tiles, game.won) {
+        !game.won && game.tiles.isNotEmpty() && board.availablePairs().isEmpty()
     }
     val bounds = remember(game.level, game.tiles) {
         Bounds.of(Levels.layoutFor(game.level) + game.tiles.map { it.slot })

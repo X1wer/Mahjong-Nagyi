@@ -47,13 +47,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import hu.ulpifex.mahjong.R
 import hu.ulpifex.mahjong.data.Background
 import hu.ulpifex.mahjong.data.TileSet
 import hu.ulpifex.mahjong.game.Levels
+import hu.ulpifex.mahjong.game.Slot
+import hu.ulpifex.mahjong.game.Tile
 
 /** Three sample pictures of each tile set, for the home and settings screens. */
 private fun sampleFaces(set: TileSet) = when (set) {
@@ -193,9 +194,6 @@ fun SettingsScreen(vm: AppViewModel) {
             ToggleRow(stringResource(R.string.highlight_title), stringResource(R.string.highlight_desc), s.highlightFree) {
                 vm.updateSettings(s.copy(highlightFree = it))
             }
-            ToggleRow(stringResource(R.string.easy_title), stringResource(R.string.easy_desc), s.easyRules) {
-                vm.updateSettings(s.copy(easyRules = it))
-            }
             ToggleRow(stringResource(R.string.sound_title), null, s.sound) { vm.updateSettings(s.copy(sound = it)) }
             ToggleRow(stringResource(R.string.vibration_title), null, s.vibration) {
                 vm.updateSettings(s.copy(vibration = it))
@@ -324,7 +322,6 @@ private fun BackgroundChoice(bg: Background, selected: Boolean, onClick: () -> U
 
 @Composable
 fun HelpScreen(vm: AppViewModel) {
-    val p = LocalPalette.current
     val set = vm.settings.tileSet
     Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
         ScreenHeader(stringResource(R.string.help), vm::back)
@@ -337,19 +334,15 @@ fun HelpScreen(vm: AppViewModel) {
         ) {
             HelpText(R.string.help_1)
             HelpText(R.string.help_2)
+            HelpText(R.string.help_any_pair)
             HelpText(R.string.help_3)
             HelpText(R.string.help_example)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                listOf(false, true, false).forEachIndexed { i, blocked ->
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        TileImage(set, sampleFaces(set)[i], Modifier.size(width = 92.dp, height = 120.dp), blocked = blocked)
-                        Text(
-                            stringResource(if (blocked) R.string.blocked_label else R.string.free_label),
-                            color = p.text, fontSize = 20.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
-                        )
-                    }
-                }
-            }
+            val faces = sampleFaces(set)
+            TileStack(
+                set,
+                listOf(Tile(0, Slot(0, 0, 0), faces[0]), Tile(1, Slot(2, 0, 0), faces[1]), Tile(2, Slot(1, 1, 1), faces[2])),
+                Modifier.fillMaxWidth().height(240.dp),
+            )
             HelpText(R.string.help_4)
             HelpText(R.string.help_5)
             HelpText(R.string.help_6)

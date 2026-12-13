@@ -40,8 +40,6 @@
     <string name="tileset_classic">Hagyományos</string>
     <string name="highlight_title">Szabad kövek kiemelése</string>
     <string name="highlight_desc">A levehető kövek fehérek, a többi szürkés. A képek mindig jól látszanak.</string>
-    <string name="easy_title">Könnyített szabály</string>
-    <string name="easy_desc">Minden kő levehető, amin nincs másik kő. Az oldalak nem számítanak.</string>
     <string name="sound_title">Hangok</string>
     <string name="vibration_title">Rezgés</string>
     <string name="background_title">Háttér</string>
@@ -54,10 +52,9 @@
 
     <string name="help_1">A kövek piramisba vannak rakva. Vedd le az összeset, párosával, a piramis tetejétől kezdve.</string>
     <string name="help_2">Keress két egyforma követ. Koppints az egyikre (sárga keretet kap), majd a másikra. Ekkor mindkettő eltűnik.</string>
-    <string name="help_3">Csak szabad követ lehet levenni. Egy kő akkor szabad, ha nincs rajta másik kő, és a bal vagy a jobb oldala üres.</string>
-    <string name="help_example">Ebben a sorban a két szélső kő szabad, a középső nem:</string>
-    <string name="free_label">szabad</string>
-    <string name="blocked_label">nem szabad</string>
+    <string name="help_any_pair">Ha egy képből kettőnél több van, bármelyik kettő összeillik. Akárhogy párosítasz, nem akadhatsz el.</string>
+    <string name="help_3">Csak szabad követ lehet levenni. Egy kő akkor szabad, ha nem fekszik rajta másik kő, még részben sem. Hogy mellette mi van, az nem számít.</string>
+    <string name="help_example">Itt a felső kő szabad. Az alsó kettő nem, mert a felső részben rajtuk fekszik:</string>
     <string name="help_4">A szabad kövek fehérek, a többi szürkés. Ezt a Beállításokban ki lehet kapcsolni.</string>
     <string name="help_5">Ha nem találsz párt, nyomd meg a Súgó gombot: kék kerettel megmutatja, melyik kettő illik össze.</string>
     <string name="help_6">A Vissza gomb visszavonja az utolsó lépést. A Keverés gomb összekeveri a megmaradt köveket.</string>

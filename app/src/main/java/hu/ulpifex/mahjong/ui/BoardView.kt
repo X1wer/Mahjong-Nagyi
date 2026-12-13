@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import hu.ulpifex.mahjong.data.TileSet
+import hu.ulpifex.mahjong.game.Board
 import hu.ulpifex.mahjong.game.Bounds
 import hu.ulpifex.mahjong.game.Slot
 import hu.ulpifex.mahjong.game.Tile
@@ -214,5 +215,23 @@ fun TileImage(tileSet: TileSet, face: Int, modifier: Modifier = Modifier, blocke
         val top = (size.height - tileW * (ASPECT + DEPTH_K)) / 2f
         val cell = Rect(left, top, left + tileW, top + tileW * ASPECT)
         drawTile(cell, tileW, cache.get(tileSet, face, pictureSizeFor(tileW), palette.tileFace), palette, blocked)
+    }
+}
+
+/** A few tiles drawn as on the board, the free ones white and the others greyish (for the help screen). */
+@Composable
+fun TileStack(tileSet: TileSet, tiles: List<Tile>, modifier: Modifier = Modifier) {
+    val palette = LocalPalette.current
+    val measurer = rememberTextMeasurer()
+    val cache = remember(measurer) { FaceCache(measurer) }
+    val maxTile = with(LocalDensity.current) { 110.dp.toPx() }
+    val board = remember(tiles) { Board(tiles) }
+    Canvas(modifier) {
+        val g = BoardGeometry(Bounds.of(tiles.map { it.slot }), size.width, size.height, maxTile)
+        for (t in tiles.sortedWith(compareBy({ it.slot.z }, { it.slot.y }, { it.slot.x }))) {
+            val cell = g.cell(t.slot)
+            if (t.slot.z > 0) drawShadow(cell, g.tileW, 1f)
+            drawTile(cell, g.tileW, cache.get(tileSet, t.face, g.pictureSize, palette.tileFace), palette, !board.isFree(t))
+        }
     }
 }

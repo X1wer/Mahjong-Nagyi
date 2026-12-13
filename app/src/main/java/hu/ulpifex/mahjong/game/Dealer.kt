@@ -3,37 +3,75 @@ package hu.ulpifex.mahjong.game
 import kotlin.random.Random
 
 /**
- * Puts faces on tiles so that the board can always be cleared.
+ * Puts faces on tiles so that the board can always be cleared, whichever two equal free tiles the player
+ * takes together.
  *
- * The trick: we play the board once ourselves, always taking two tiles that are free at that moment,
- * and give each such pair the same face. Taking the pairs in that order clears the board, so the deal
- * is solvable whatever faces the pairs get.
+ * The trick: we clear the board once ourselves, in rounds. Each round takes tiles that are free at that
+ * moment, and every face goes to the tiles of one round only. Now look at any position in a game: the
+ * earliest round that still has tiles on the board lies free (whatever lay on it belonged to earlier
+ * rounds, which are gone), and each of its faces has an even number of tiles left (pairs are always taken
+ * from the same face, and that face is nowhere else). So two equal free tiles are always there.
  */
 object Dealer {
     /** Both tile sets have this many different pictures. */
     const val FACE_COUNT = 24
 
+    /** Whether the tiles of [slots] can be taken away two by two at all. */
+    fun canBeCleared(slots: List<Slot>): Boolean =
+        slots.size % 2 == 0 && placeFaces(slots, List(slots.size / 2) { 2 }, Random(1)) != null
+
     /**
-     * Splits [slots] into pairs that can be taken one after the other under the normal rules,
-     * or returns null if no such order was found (or none exists).
+     * A new deal for a level, with [faceCount] different pictures chosen at random (more if the layout
+     * needs them).
      */
-    fun removalPairs(slots: List<Slot>, random: Random, attempts: Int = 300): List<Pair<Int, Int>>? {
-        if (slots.size % 2 != 0) return null
-        if (slots.isEmpty()) return emptyList()
+    fun deal(slots: List<Slot>, faceCount: Int, random: Random): List<Tile> {
+        val pairs = slots.size / 2
+        val fewest = faceCount.coerceIn(1, maxOf(pairs, 1))
+        for (count in fewest..maxOf(fewest, minOf(FACE_COUNT, pairs))) {
+            val placed = placeFaces(slots, shareOut(pairs, count), random) ?: continue
+            val faces = (0 until FACE_COUNT).shuffled(random)
+            return slots.mapIndexed { i, slot -> Tile(i, slot, faces[placed[i]]) }
+        }
+        error("This layout cannot be dealt")
+    }
+
+    /** How many tiles each of [faceCount] faces gets when [pairs] pairs are shared out as evenly as possible. */
+    private fun shareOut(pairs: Int, faceCount: Int): List<Int> =
+        List(faceCount) { 2 * (pairs / faceCount + if (it < pairs % faceCount) 1 else 0) }
+
+    /**
+     * Gives every tile one of the faces 0 until [sizes].size, face i to exactly sizes[i] tiles, in rounds as
+     * described above. Returns null if no way was found.
+     */
+    private fun placeFaces(slots: List<Slot>, sizes: List<Int>, random: Random, attempts: Int = 300): IntArray? {
         repeat(attempts) {
+            val faceOf = IntArray(slots.size)
             val remaining = slots.indices.toMutableList()
-            val pairs = ArrayList<Pair<Int, Int>>(slots.size / 2)
+            // Bigger faces first, so that none is left over at the end without room for it.
+            val waiting = sizes.indices.shuffled(random).sortedByDescending { sizes[it] }.toMutableList()
             while (remaining.isNotEmpty()) {
                 val present = remaining.map { slots[it] }
-                val free = remaining.filter { Rules.isFree(slots[it], present, easy = false) }
-                if (free.size < 2) break
-                val a = pickHighFirst(free, slots, random)
-                val b = pickHighFirst(free - a, slots, random)
-                pairs += a to b
-                remaining.remove(a)
-                remaining.remove(b)
+                val free = remaining.filterTo(ArrayList()) { Rules.isFree(slots[it], present) }
+                var room = free.size
+                val round = ArrayList<Int>()
+                for (face in waiting) {
+                    if (sizes[face] <= room) {
+                        round += face
+                        room -= sizes[face]
+                    }
+                }
+                if (round.isEmpty()) break
+                for (face in round) {
+                    repeat(sizes[face]) {
+                        val tile = pickHighFirst(free, slots, random)
+                        free.remove(tile)
+                        remaining.remove(tile)
+                        faceOf[tile] = face
+                    }
+                }
+                waiting.removeAll(round)
             }
-            if (remaining.isEmpty()) return pairs
+            if (remaining.isEmpty()) return faceOf
         }
         return null
     }
@@ -49,60 +87,44 @@ object Dealer {
         return candidates.last()
     }
 
-    /** A new, solvable deal for a level: [faceCount] different pictures, chosen at random. */
-    fun deal(slots: List<Slot>, faceCount: Int, random: Random): List<Tile> {
-        val pairs = requireNotNull(removalPairs(slots, random, attempts = 2000)) {
-            "This layout cannot be dealt"
-        }
-        val faces = (0 until FACE_COUNT).shuffled(random).take(faceCount.coerceIn(1, FACE_COUNT))
-        val pairFaces = List(pairs.size) { faces[it % faces.size] }.shuffled(random)
-        val faceOf = IntArray(slots.size)
-        pairs.forEachIndexed { i, (a, b) ->
-            faceOf[a] = pairFaces[i]
-            faceOf[b] = pairFaces[i]
-        }
-        return slots.mapIndexed { i, slot -> Tile(i, slot, faceOf[i]) }
-    }
-
     class Shuffled(val tiles: List<Tile>, val relocated: Boolean)
 
     /**
-     * Mixes the faces of the remaining tiles so that the board can be cleared again.
-     * If the tiles left lie so that no order can clear them (for example two tiles on top of each other),
+     * Mixes the faces of the remaining tiles, again so that any two equal free tiles can be taken.
+     * If the tiles left lie so that this does not work (for example two tiles on top of each other),
      * they are moved to a new, flat arrangement: then [Shuffled.relocated] is true.
      */
     fun reshuffle(tiles: List<Tile>, random: Random): Shuffled {
         if (tiles.size < 2) return Shuffled(tiles, relocated = false)
+        val counts = evenCounts(tiles.map { it.face })
+        val faces = counts.keys.toList()
+        val sizes = faces.map { counts.getValue(it) }
         var slots = tiles.map { it.slot }
-        var pairs = removalPairs(slots, random)
         var relocated = false
-        if (pairs == null) {
+        var placed = placeFaces(slots, sizes, random)
+        if (placed == null) {
             slots = flatArrangement(tiles.size, Bounds.of(slots))
-            pairs = requireNotNull(removalPairs(slots, random, attempts = 2000))
             relocated = true
+            placed = placeFaces(slots, sizes, random, attempts = 2000)
         }
-        val facePairs = pairUpFaces(tiles.map { it.face }).shuffled(random)
-        val faceOf = IntArray(tiles.size)
-        pairs.forEachIndexed { i, (a, b) ->
-            faceOf[a] = facePairs[i]
-            faceOf[b] = facePairs[i]
+        if (placed == null) {
+            // Never seen in practice: fall back to giving each pair a round of its own.
+            val pairFaces = faces.flatMap { face -> List(counts.getValue(face) / 2) { face } }
+            val byPair = requireNotNull(placeFaces(slots, pairFaces.map { 2 }, random, attempts = 2000))
+            return Shuffled(tiles.mapIndexed { i, t -> t.copy(slot = slots[i], face = pairFaces[byPair[i]]) }, relocated)
         }
-        return Shuffled(
-            tiles.mapIndexed { i, tile -> tile.copy(slot = slots[i], face = faceOf[i]) },
-            relocated,
-        )
+        return Shuffled(tiles.mapIndexed { i, t -> t.copy(slot = slots[i], face = faces[placed[i]]) }, relocated)
     }
 
-    /** One entry per pair of equal faces. A lone face (only after a damaged save) is paired with another one. */
-    private fun pairUpFaces(faces: List<Int>): List<Int> {
-        val result = ArrayList<Int>()
-        val leftovers = ArrayList<Int>()
-        faces.groupingBy { it }.eachCount().forEach { (face, count) ->
-            repeat(count / 2) { result += face }
-            if (count % 2 != 0) leftovers += face
+    /** How many tiles each face has, every count even. A lone face (only after a damaged save) is merged into another. */
+    private fun evenCounts(faces: List<Int>): Map<Int, Int> {
+        val counts = faces.groupingBy { it }.eachCount().toMutableMap()
+        val odd = counts.filterValues { it % 2 != 0 }.keys.toList()
+        for (i in 0 until odd.size - 1 step 2) {
+            counts[odd[i]] = counts.getValue(odd[i]) + 1
+            counts[odd[i + 1]] = counts.getValue(odd[i + 1]) - 1
         }
-        leftovers.chunked(2).forEach { result += it.first() }
-        return result
+        return counts.filterValues { it > 0 }
     }
 
     /**

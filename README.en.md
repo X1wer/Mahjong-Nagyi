@@ -15,9 +15,14 @@ grandmother ("nagyi" in Hungarian) whose eyesight is very weak.
 
 - **187 pyramid levels** (from 8 to 74 tiles, 2–5 layers): from the very first level the tiles are stacked
   in a pyramid. Each layer sits half a tile off the one below, so an upper tile half covers two or four
-  tiles under it, and the layers get smaller towards the top. Then it goes on endlessly. Every deal is
-  solvable: the game first plays the layout through itself and only then places the pictures. On most
-  levels each picture appears on exactly two tiles, so there are no dead ends at all.
+  tiles under it, and the layers get smaller towards the top. Then it goes on endlessly.
+- **Simple rule:** a tile can be taken when no other tile lies on it, not even partly; what is next to it
+  does not matter.
+- **No dead ends:** if a picture has several pairs (say four suns), any two of them match, and however you
+  pair them the level can still be finished. The game deals the pictures so that this always holds: it
+  takes the pyramid apart itself in rounds, always taking free tiles only, and puts every copy of a picture
+  into the same round. In any position the tiles of the earliest round still on the board are free and each
+  of their pictures has an even number left, so there are always two equal free tiles.
 - **Big tiles:** at most 5 tiles in a row and 6 rows, so the tiles stay large on a phone. Neighbouring stacks
   differ by at most one layer, so nothing reaches into the picture of a tile you can take.
 - **Clear signals:** tiles you can take are white with a bold edge; the others are greyish, but their
@@ -26,10 +31,9 @@ grandmother ("nagyi" in Hungarian) whose eyesight is very weak.
   large type in a band above the board.
 - **Two tile sets** in Settings: *Pictures* (24 simple, colourful drawings with thick outlines: heart,
   sun, drop, house, mushroom…) and *Traditional* (dots, bamboo, characters, winds, dragons).
-- **Hint** (prefers a pair that does not lead into a dead end), **Undo** (unlimited), **Shuffle** (always
-  gives a solvable position; moves the tiles if needed).
-- Easier rule (a tile is free when nothing lies on it), three backgrounds (green, dark, light), sounds,
-  vibration – all optional.
+- **Hint** (shows the highest pair you can take), **Undo** (unlimited), **Shuffle** (again with no dead
+  ends; moves the tiles if needed).
+- Three backgrounds (green, dark, light), sounds, vibration – all optional.
 - The screen stays on during a game; the game is saved after every move and continues where it stopped.
 - Text stays inside the buttons even with a large system font size.
 - Hungarian and English (follows the phone's language; Hungarian for any other language).
@@ -59,8 +63,8 @@ signing certificate: `15e79b9b2b9633c9d75a226d03edb489d3f013df3410df58d45aba2616
 
 ## Layout
 
-- `game/` – rules (`Model.kt`), solvable deals and shuffles (`Dealer.kt`), the solver behind the hint
-  (`Solver.kt`), levels (`Levels.kt`), saving (`SaveFormat.kt`); covered by JVM tests.
+- `game/` – rules and hint (`Model.kt`), dead-end-free deals and shuffles (`Dealer.kt`), levels
+  (`Levels.kt`), saving (`SaveFormat.kt`); covered by JVM tests (random-pairing playthroughs on every level).
 - `ui/` – Jetpack Compose screens, board drawing (`BoardView.kt`) and the tile pictures (`FaceArt.kt`,
   every picture drawn in code, no external artwork).
 

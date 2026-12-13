@@ -11,10 +11,8 @@ enum class Background { GREEN, DARK, LIGHT }
 
 data class Settings(
     val tileSet: TileSet = TileSet.PICTURES,
-    /** Tiles that cannot be taken are shown darker. */
+    /** Tiles that cannot be taken are shown greyer. */
     val highlightFree: Boolean = true,
-    /** Only a tile on top blocks; the sides do not matter. */
-    val easyRules: Boolean = false,
     val background: Background = Background.GREEN,
     val sound: Boolean = true,
     val vibration: Boolean = true,
@@ -29,7 +27,6 @@ class Store(context: Context) {
         return Settings(
             tileSet = enumOr(prefs.getString(KEY_TILE_SET, null), defaults.tileSet),
             highlightFree = prefs.getBoolean(KEY_HIGHLIGHT, defaults.highlightFree),
-            easyRules = prefs.getBoolean(KEY_EASY, defaults.easyRules),
             background = enumOr(prefs.getString(KEY_BACKGROUND, null), defaults.background),
             sound = prefs.getBoolean(KEY_SOUND, defaults.sound),
             vibration = prefs.getBoolean(KEY_VIBRATION, defaults.vibration),
@@ -39,7 +36,6 @@ class Store(context: Context) {
     fun saveSettings(settings: Settings) = prefs.edit {
         putString(KEY_TILE_SET, settings.tileSet.name)
         putBoolean(KEY_HIGHLIGHT, settings.highlightFree)
-        putBoolean(KEY_EASY, settings.easyRules)
         putString(KEY_BACKGROUND, settings.background.name)
         putBoolean(KEY_SOUND, settings.sound)
         putBoolean(KEY_VIBRATION, settings.vibration)
@@ -67,7 +63,6 @@ class Store(context: Context) {
     private companion object {
         const val KEY_TILE_SET = "tileSet"
         const val KEY_HIGHLIGHT = "highlightFree"
-        const val KEY_EASY = "easyRules"
         const val KEY_BACKGROUND = "background"
         const val KEY_SOUND = "sound"
         const val KEY_VIBRATION = "vibration"

@@ -13,35 +13,20 @@ data class Tile(val id: Int, val slot: Slot, val face: Int)
 object Rules {
     fun overlaps(a: Slot, b: Slot): Boolean = abs(a.x - b.x) < 2 && abs(a.y - b.y) < 2
 
-    /**
-     * A tile can be taken when nothing lies on it and its left or right side is open.
-     * With [easy] only the first condition counts.
-     */
-    fun isFree(slot: Slot, all: Collection<Slot>, easy: Boolean): Boolean {
-        var left = false
-        var right = false
-        for (other in all) {
-            if (other.z > slot.z && overlaps(other, slot)) return false
-            if (other.z == slot.z && abs(other.y - slot.y) < 2) {
-                if (other.x == slot.x - 2) left = true
-                if (other.x == slot.x + 2) right = true
-            }
-        }
-        return easy || !left || !right
-    }
+    /** A tile can be taken when no other tile lies on it, not even partly. Its neighbours do not matter. */
+    fun isFree(slot: Slot, all: Collection<Slot>): Boolean = all.none { it.z > slot.z && overlaps(it, slot) }
 }
 
 class Board(val tiles: List<Tile>) {
     private val slots = tiles.map { it.slot }
 
-    fun isFree(tile: Tile, easy: Boolean): Boolean = Rules.isFree(tile.slot, slots, easy)
+    fun isFree(tile: Tile): Boolean = Rules.isFree(tile.slot, slots)
 
-    fun freeIds(easy: Boolean): Set<Int> =
-        tiles.filter { isFree(it, easy) }.mapTo(HashSet()) { it.id }
+    fun freeIds(): Set<Int> = tiles.filter { isFree(it) }.mapTo(HashSet()) { it.id }
 
     /** Every pair of equal faces that can be taken right now. */
-    fun availablePairs(easy: Boolean): List<Pair<Tile, Tile>> {
-        val free = tiles.filter { isFree(it, easy) }
+    fun availablePairs(): List<Pair<Tile, Tile>> {
+        val free = tiles.filter { isFree(it) }
         val result = ArrayList<Pair<Tile, Tile>>()
         for (i in free.indices) {
             for (j in i + 1 until free.size) {
@@ -50,6 +35,12 @@ class Board(val tiles: List<Tile>) {
         }
         return result
     }
+
+    /**
+     * A pair to suggest: the highest one, since a pyramid is taken from the top. Any pair is fine, a deal
+     * never runs into a dead end (see [Dealer]).
+     */
+    fun hintPair(): Pair<Tile, Tile>? = availablePairs().maxByOrNull { (a, b) -> a.slot.z + b.slot.z }
 }
 
 /** The rectangle (in half tiles) and the height a set of slots needs. */
