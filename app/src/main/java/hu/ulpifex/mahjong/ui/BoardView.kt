@@ -38,7 +38,7 @@ import kotlin.math.sin
 internal const val ASPECT = 1.25f
 
 /** How far each layer is lifted up and to the left, in tile widths. */
-internal const val LAYER_K = 0.10f
+internal const val LAYER_K = 0.09f
 
 /** Thickness of a tile (drawn down and to the right), in tile widths. */
 internal const val DEPTH_K = 0.08f
@@ -76,28 +76,32 @@ class BoardGeometry(private val bounds: Bounds, width: Float, height: Float, max
     val pictureSize: Int get() = pictureSizeFor(tileW)
 }
 
-internal fun pictureSizeFor(tileW: Float): Int = (tileW * (1 - 2 * GAP_K) * 0.88f).roundToInt().coerceAtLeast(8)
+internal fun pictureSizeFor(tileW: Float): Int = (tileW * (1 - 2 * GAP_K) * 0.80f).roundToInt().coerceAtLeast(8)
 
-/** One tile in [cell]: its thickness, its face, the picture and, for a tile that cannot be taken, a shade. */
+/**
+ * One tile in [cell]: its thickness, its face and the picture. A tile that cannot be taken yet ([blocked])
+ * gets a greyer face and a thinner edge, but its picture keeps the full contrast; a free tile is bright
+ * white with a bold edge.
+ */
 internal fun DrawScope.drawTile(
     cell: Rect,
     tileW: Float,
     picture: ImageBitmap?,
     palette: Palette,
-    dim: Boolean,
+    blocked: Boolean,
     alpha: Float = 1f,
 ) {
     val face = cell.deflate(tileW * GAP_K)
     val depth = tileW * DEPTH_K
     val corner = CornerRadius(tileW * 0.12f)
     val line = max(1.5f, tileW * 0.022f)
+    val edge = if (blocked) line else line * 2f
     val side = face.translate(depth, depth)
 
-    drawRoundRect(palette.tileSide, side.topLeft, side.size, corner, alpha = alpha)
-    if (dim) drawRoundRect(palette.blockedShade, side.topLeft, side.size, corner, alpha = alpha)
+    drawRoundRect(if (blocked) palette.blockedSide else palette.tileSide, side.topLeft, side.size, corner, alpha = alpha)
     drawRoundRect(Ink, side.topLeft, side.size, corner, style = Stroke(line), alpha = alpha)
 
-    drawRoundRect(palette.tileFace, face.topLeft, face.size, corner, alpha = alpha)
+    drawRoundRect(if (blocked) palette.blockedFace else palette.tileFace, face.topLeft, face.size, corner, alpha = alpha)
     if (picture != null) {
         val s = picture.width
         drawImage(
@@ -107,8 +111,13 @@ internal fun DrawScope.drawTile(
             alpha = alpha,
         )
     }
-    if (dim) drawRoundRect(palette.blockedShade, face.topLeft, face.size, corner, alpha = alpha)
-    drawRoundRect(Ink, face.topLeft, face.size, corner, style = Stroke(line), alpha = alpha)
+    drawRoundRect(Ink, face.topLeft, face.size, corner, style = Stroke(edge), alpha = alpha)
+}
+
+/** The shadow a raised tile casts on the layer below it. */
+internal fun DrawScope.drawShadow(cell: Rect, tileW: Float, alpha: Float) {
+    val face = cell.deflate(tileW * GAP_K).translate(tileW * (DEPTH_K + 0.05f), tileW * (DEPTH_K + 0.05f))
+    drawRoundRect(Color.Black.copy(alpha = 0.40f), face.topLeft, face.size, CornerRadius(tileW * 0.14f), alpha = alpha)
 }
 
 /** A thick coloured frame (with a dark edge, so it shows on any background) around a tile. */
@@ -166,12 +175,14 @@ fun BoardView(
         val px = g.pictureSize
         for (t in ordered) {
             var cell = g.cell(t.slot)
+            // A soft shadow down and to the right shows that the tile stands higher than its neighbours.
+            if (t.slot.z > 0) drawShadow(cell, g.tileW, appear)
             if (t.id == shakeId && shakeProgress < 1f) {
                 val dx = sin(shakeProgress * PI * 6).toFloat() * g.tileW * 0.08f * (1f - shakeProgress)
                 cell = cell.translate(dx, 0f)
             }
             drawTile(cell, g.tileW, cache.get(tileSet, t.face, px, palette.tileFace), palette,
-                dim = highlightFree && t.id !in freeIds, alpha = appear)
+                blocked = highlightFree && t.id !in freeIds, alpha = appear)
         }
         hint?.let { (a, b) ->
             for (t in ordered) if (t.id == a || t.id == b) drawFrame(g.cell(t.slot), g.tileW, palette.hint, pulse)
@@ -184,7 +195,7 @@ fun BoardView(
                 val cell = g.cell(t.slot)
                 scale(1f + 0.35f * removeProgress, pivot = cell.center) {
                     drawTile(cell, g.tileW, cache.get(tileSet, t.face, px, palette.tileFace), palette,
-                        dim = false, alpha = 1f - removeProgress)
+                        blocked = false, alpha = 1f - removeProgress)
                 }
             }
         }
@@ -193,7 +204,7 @@ fun BoardView(
 
 /** A single tile, as on the board: for previews on the settings and help screens. */
 @Composable
-fun TileImage(tileSet: TileSet, face: Int, modifier: Modifier = Modifier, dim: Boolean = false) {
+fun TileImage(tileSet: TileSet, face: Int, modifier: Modifier = Modifier, blocked: Boolean = false) {
     val palette = LocalPalette.current
     val measurer = rememberTextMeasurer()
     val cache = remember(measurer) { FaceCache(measurer) }
@@ -202,6 +213,6 @@ fun TileImage(tileSet: TileSet, face: Int, modifier: Modifier = Modifier, dim: B
         val left = (size.width - tileW * (1f + DEPTH_K)) / 2f
         val top = (size.height - tileW * (ASPECT + DEPTH_K)) / 2f
         val cell = Rect(left, top, left + tileW, top + tileW * ASPECT)
-        drawTile(cell, tileW, cache.get(tileSet, face, pictureSizeFor(tileW), palette.tileFace), palette, dim)
+        drawTile(cell, tileW, cache.get(tileSet, face, pictureSizeFor(tileW), palette.tileFace), palette, blocked)
     }
 }

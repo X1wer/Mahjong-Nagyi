@@ -39,7 +39,7 @@
     <string name="tileset_pictures">Pictures</string>
     <string name="tileset_classic">Traditional</string>
     <string name="highlight_title">Highlight free tiles</string>
-    <string name="highlight_desc">Tiles you can take are bright, the others darker.</string>
+    <string name="highlight_desc">Tiles you can take are white, the others greyish. The pictures always stay clear.</string>
     <string name="easy_title">Easier rule</string>
     <string name="easy_desc">Every tile with nothing on top can be taken. The sides do not matter.</string>
     <string name="sound_title">Sounds</string>
@@ -52,13 +52,13 @@
     <string name="level_locked">locked</string>
     <string name="level_done">done</string>
 
-    <string name="help_1">Take all tiles off the board, two at a time.</string>
+    <string name="help_1">The tiles are stacked in a pyramid. Take them all off, two at a time, starting from the top.</string>
     <string name="help_2">Find two tiles that are the same. Tap one (it gets a yellow frame), then the other. Both disappear.</string>
     <string name="help_3">Only free tiles can be taken. A tile is free when nothing lies on it and its left or right side is open.</string>
     <string name="help_example">In this row the two end tiles are free, the middle one is not:</string>
     <string name="free_label">free</string>
     <string name="blocked_label">not free</string>
-    <string name="help_4">Free tiles are bright, the others darker. This can be turned off in Settings.</string>
+    <string name="help_4">Free tiles are white, the others greyish. This can be turned off in Settings.</string>
     <string name="help_5">If you cannot find a pair, press Hint: a blue frame shows two tiles that match.</string>
     <string name="help_6">Undo takes back the last move. Shuffle mixes the tiles that are left.</string>
     <string name="help_7">Every level can be finished, there is no time limit, and the game remembers where you are.</string>

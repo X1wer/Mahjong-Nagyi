@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.abs
 import kotlin.random.Random
 
 class RulesTest {
@@ -72,8 +73,30 @@ class LevelsTest {
 
     @Test
     fun `levels grow slowly`() {
-        assertTrue(Levels.layouts.take(5).all { it.size <= 8 })
-        assertTrue(Levels.layouts.take(5).all { s -> s.all { it.z == 0 } })
+        assertTrue(Levels.layouts.take(5).all { it.size <= 12 })
+        assertTrue(Levels.layouts.takeLast(5).all { it.size >= 40 })
+    }
+
+    @Test
+    fun `every level is a pyramid of straight layers`() {
+        Levels.layouts.forEachIndexed { i, slots ->
+            val level = i + 1
+            val maxZ = slots.maxOf { it.z }
+            assertTrue("level $level is flat", maxZ >= 1)
+            val set = slots.toSet()
+            for (s in slots) if (s.z > 0) {
+                assertTrue("level $level: $s floats", Slot(s.x, s.y, s.z - 1) in set)
+            }
+            for (z in 1..maxZ) {
+                assertTrue("level $level: layer $z is not smaller", slots.count { it.z == z } < slots.count { it.z == z - 1 })
+            }
+            // Side by side (left and right), stacks differ by at most one layer.
+            val height = slots.groupBy { it.x to it.y }.mapValues { (_, l) -> l.maxOf { it.z } }
+            for ((pos, h) in height) {
+                val other = height[pos.first + 2 to pos.second] ?: continue
+                assertTrue("level $level: steep step at $pos", abs(h - other) <= 1)
+            }
+        }
     }
 
     @Test

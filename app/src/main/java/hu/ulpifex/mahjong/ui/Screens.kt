@@ -342,7 +342,7 @@ fun HelpScreen(vm: AppViewModel) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
                 listOf(false, true, false).forEachIndexed { i, blocked ->
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        TileImage(set, sampleFaces(set)[i], Modifier.size(width = 92.dp, height = 120.dp), dim = blocked)
+                        TileImage(set, sampleFaces(set)[i], Modifier.size(width = 92.dp, height = 120.dp), blocked = blocked)
                         Text(
                             stringResource(if (blocked) R.string.blocked_label else R.string.free_label),
                             color = p.text, fontSize = 20.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,

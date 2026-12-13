@@ -13,11 +13,14 @@ grandmother ("nagyi" in Hungarian) whose eyesight is very weak.
 
 ## Features
 
-- **121 hand-made levels** (from 6 to 70 tiles, 1–5 layers), then it goes on endlessly. Every deal is
+- **123 pyramid levels** (from 8 to 54 tiles, 2–3 layers): from the very first level the tiles are stacked
+  in a pyramid, each layer smaller than the one below. Then it goes on endlessly. Every deal is
   solvable: the game first plays the layout through itself and only then places the pictures. On most
   levels each picture appears on exactly two tiles, so there are no dead ends at all.
-- **Big tiles:** at most 5 tiles in a row and 6 rows, so the tiles stay large on a phone.
-- **Clear signals:** tiles that cannot be taken are darker, the selected tile gets a thick yellow frame,
+- **Big tiles:** at most 5 tiles in a row and 6 rows, so the tiles stay large on a phone. Layers sit straight
+  on each other and neighbouring stacks differ by at most one layer, so no picture is half hidden.
+- **Clear signals:** tiles you can take are white with a bold edge; the others are greyish, but their
+  pictures keep full contrast. The selected tile gets a thick yellow frame,
   the hint shows a pair with a pulsing blue frame. Messages ("This tile cannot be taken yet.") appear in
   large type in a band above the board.
 - **Two tile sets** in Settings: *Pictures* (24 simple, colourful drawings with thick outlines: heart,
