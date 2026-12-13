@@ -13,13 +13,13 @@ nagymamának készült, akinek nagyon gyenge a látása.
 
 ## Funkciók
 
-- **123 piramis-szint** (8 kőtől 54-ig, 2–3 réteg): a kövek már az első szinttől piramisba vannak rakva,
-  felfelé egyre kisebb rétegekkel. Utána végtelenül folytatódik.
+- **187 piramis-szint** (8 kőtől 74-ig, 2–5 réteg): a kövek már az első szinttől piramisba vannak rakva.
+  Minden réteg fél kővel elcsúszva ül az alatta lévőn, így egy felső kő két vagy négy alsót takar félig,
+  és felfelé egyre kisebbek a rétegek. Utána végtelenül folytatódik.
   Minden osztás megoldható: a gép előbb maga „végigjátssza” az állást, és csak így rakja ki a köveket.
   A legtöbb szinten minden képből csak két kő van, ott zsákutcába sem lehet jutni.
 - **Nagy kövek:** egy sorban legfeljebb 5 kő, legfeljebb 6 sor, így a kövek telefonon is nagyok maradnak.
-  A rétegek egyenesen ülnek egymáson, és egymás mellett legfeljebb egy réteg a különbség, így egy kő képét
-  sem takarja félig a szomszédja.
+  Egymás mellett legfeljebb egy réteg a különbség, így egy levehető kő képébe sem lóg bele a szomszédja.
 - **Jól látható jelzések:** a levehető kövek fehérek, vastag kerettel; a többi szürkés, de a képük teljes
   erővel látszik. A kiválasztott kő vastag sárga keretet kap,
   a súgó villogó kék kerettel mutat egy párt. Az üzenetek („Ezt a követ még nem lehet levenni.”) nagy

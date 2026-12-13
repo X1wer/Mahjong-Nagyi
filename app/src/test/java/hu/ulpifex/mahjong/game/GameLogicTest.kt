@@ -78,23 +78,31 @@ class LevelsTest {
     }
 
     @Test
-    fun `every level is a pyramid of straight layers`() {
+    fun `every level is a pyramid of shifted layers`() {
         Levels.layouts.forEachIndexed { i, slots ->
             val level = i + 1
             val maxZ = slots.maxOf { it.z }
             assertTrue("level $level is flat", maxZ >= 1)
             val set = slots.toSet()
+            fun covers(s: Slot, hx: Int, hy: Int) = hx in s.x..s.x + 1 && hy in s.y..s.y + 1
             for (s in slots) if (s.z > 0) {
-                assertTrue("level $level: $s floats", Slot(s.x, s.y, s.z - 1) in set)
+                for (hx in s.x..s.x + 1) for (hy in s.y..s.y + 1) {
+                    assertTrue("level $level: $s floats", slots.any { it.z == s.z - 1 && covers(it, hx, hy) })
+                }
+                // Shifted half a tile, so it rests on several tiles and covers part of each.
+                assertFalse("level $level: $s sits straight", Slot(s.x, s.y, s.z - 1) in set)
+                assertTrue("level $level: $s rests on one tile", slots.count { it.z == s.z - 1 && Rules.overlaps(it, s) } >= 2)
             }
             for (z in 1..maxZ) {
                 assertTrue("level $level: layer $z is not smaller", slots.count { it.z == z } < slots.count { it.z == z - 1 })
             }
-            // Side by side (left and right), stacks differ by at most one layer.
-            val height = slots.groupBy { it.x to it.y }.mapValues { (_, l) -> l.maxOf { it.z } }
-            for ((pos, h) in height) {
-                val other = height[pos.first + 2 to pos.second] ?: continue
-                assertTrue("level $level: steep step at $pos", abs(h - other) <= 1)
+            // Next to each other, stacks differ by at most one layer, so a raised tile does not reach into the
+            // picture beside it.
+            val height = HashMap<Pair<Int, Int>, Int>()
+            for (s in slots) for (hx in s.x..s.x + 1) for (hy in s.y..s.y + 1) height.merge(hx to hy, s.z + 1, ::maxOf)
+            for ((cell, h) in height) for ((dx, dy) in listOf(1 to 0, 0 to 1)) {
+                val other = height[cell.first + dx to cell.second + dy] ?: continue
+                assertTrue("level $level: steep step at $cell", abs(h - other) <= 1)
             }
         }
     }
