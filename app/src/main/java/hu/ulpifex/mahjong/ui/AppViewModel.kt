@@ -6,15 +6,21 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
 import hu.ulpifex.mahjong.data.Settings
 import hu.ulpifex.mahjong.data.Store
 import hu.ulpifex.mahjong.game.Board
 import hu.ulpifex.mahjong.game.Dealer
 import hu.ulpifex.mahjong.game.Levels
 import hu.ulpifex.mahjong.game.SavedGame
+import hu.ulpifex.mahjong.game.Solver
 import hu.ulpifex.mahjong.game.Tile
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.random.Random
 
 enum class Screen { HOME, LEVELS, GAME, SETTINGS, HELP }
@@ -28,7 +34,7 @@ data class GameState(
     val won: Boolean = false,
 )
 
-enum class MessageKind { NOT_FREE, NOT_SAME, SHUFFLED, RELOCATED, NOTHING_TO_UNDO, HINT, NO_PAIRS }
+enum class MessageKind { NOT_FREE, NOT_SAME, SHUFFLED, RELOCATED, NOTHING_TO_UNDO, HINT, NO_PAIRS, DEAD_END }
 
 data class Message(val kind: MessageKind, val serial: Int)
 
@@ -60,6 +66,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private val history = ArrayList<List<Tile>>()
     private var serial = 0
+    private var hintJob: Job? = null
 
     private val _events = MutableSharedFlow<GameEvent>(extraBufferCapacity = 16)
     val events: SharedFlow<GameEvent> get() = _events
@@ -99,7 +106,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun startLevel(level: Int) {
         val slots = Levels.layoutFor(level)
-        val tiles = Dealer.deal(slots, Levels.faceCountFor(level, slots.size), Random.Default)
+        val tiles = Dealer.deal(slots, Levels.planFor(level, slots.size), Random.Default)
         history.clear()
         canUndo = false
         message = null
@@ -200,13 +207,21 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun hint() {
         val g = game ?: return
         if (g.won) return
-        val pair = Board(g.tiles).hintPair()
-        if (pair == null) {
-            show(MessageKind.NO_PAIRS)
-        } else {
-            game = g.copy(hint = pair.first.id to pair.second.id, selected = null)
-            show(MessageKind.HINT)
-            sounds.play(Sounds.Effect.TAP)
+        hintJob?.cancel()
+        hintJob = viewModelScope.launch {
+            // Looking ahead past the traps usually takes no time at all, but stays off the screen's thread.
+            val advice = withContext(Dispatchers.Default) { Solver.advise(g.tiles) }
+            val now = game
+            if (now == null || now.tiles !== g.tiles) return@launch // the board changed meanwhile
+            when (advice) {
+                Solver.Advice.NoPairs -> show(MessageKind.NO_PAIRS)
+                Solver.Advice.Lost -> show(MessageKind.DEAD_END)
+                is Solver.Advice.Take -> {
+                    game = now.copy(hint = advice.a.id to advice.b.id, selected = null)
+                    show(MessageKind.HINT)
+                    sounds.play(Sounds.Effect.TAP)
+                }
+            }
         }
     }
 

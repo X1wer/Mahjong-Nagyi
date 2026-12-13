@@ -36,11 +36,30 @@ class Board(val tiles: List<Tile>) {
         return result
     }
 
-    /**
-     * A pair to suggest: the highest one, since a pyramid is taken from the top. Any pair is fine, a deal
-     * never runs into a dead end (see [Dealer]).
-     */
-    fun hintPair(): Pair<Tile, Tile>? = availablePairs().maxByOrNull { (a, b) -> a.slot.z + b.slot.z }
+}
+
+/** Which tile lies on which, worked out once for a set of slots (by index in the list). */
+class Stacking(val slots: List<Slot>) {
+    val size: Int get() = slots.size
+
+    /** For each tile, the tiles lying on it, even partly. */
+    val over: Array<IntArray>
+
+    /** For each tile, the tiles it lies on. */
+    val under: Array<IntArray>
+
+    init {
+        val o = Array(slots.size) { ArrayList<Int>() }
+        val u = Array(slots.size) { ArrayList<Int>() }
+        for (i in slots.indices) for (j in slots.indices) {
+            if (slots[j].z > slots[i].z && Rules.overlaps(slots[i], slots[j])) {
+                o[i] += j
+                u[j] += i
+            }
+        }
+        over = Array(slots.size) { o[it].toIntArray() }
+        under = Array(slots.size) { u[it].toIntArray() }
+    }
 }
 
 /** The rectangle (in half tiles) and the height a set of slots needs. */

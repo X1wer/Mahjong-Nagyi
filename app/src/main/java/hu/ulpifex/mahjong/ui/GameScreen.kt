@@ -87,7 +87,7 @@ fun GameScreen(vm: AppViewModel) {
 
     val board = remember(game.tiles) { Board(game.tiles) }
     val freeIds = remember(game.tiles) { board.freeIds() }
-    // Cannot happen with our deals; only a game saved by an older version could get here.
+    // After the safe levels, pairing the wrong two of a trap leads here sooner or later.
     val stuck = remember(game.tiles, game.won) {
         !game.won && game.tiles.isNotEmpty() && board.availablePairs().isEmpty()
     }
@@ -223,6 +223,7 @@ private val MessageKind.text: Int
         MessageKind.NOTHING_TO_UNDO -> R.string.msg_nothing_to_undo
         MessageKind.HINT -> R.string.msg_hint
         MessageKind.NO_PAIRS -> R.string.msg_no_pairs
+        MessageKind.DEAD_END -> R.string.msg_dead_end
     }
 
 /** One line under the top bar: the pairs left, or for a few seconds a message on a bright band. */

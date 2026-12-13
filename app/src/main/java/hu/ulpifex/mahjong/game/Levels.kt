@@ -101,11 +101,17 @@ object Levels {
         Variant(Roof.PYRAMID, 9), Variant(Roof.RIDGE, 9), Variant(Roof.PYRAMID, 3), Variant(Roof.RIDGE, 3),
     )
 
+    /** Every level has at least this many layers. */
+    const val MIN_LAYERS = 3
+
+    /** Up to this level no pairing can lead into a dead end; after it, traps come in slowly (see [Dealer]). */
+    const val SAFE_LEVELS = 15
+
     /** The hand-made levels, from the smallest and lowest pyramid to the biggest and tallest. */
     val layouts: List<List<Slot>> by lazy {
         val seen = HashSet<Set<Slot>>()
         shapes.flatMap { shape -> variants.mapNotNull { build(shape.rows, it) } }
-            .filter { s -> s.size >= 8 && s.maxOf { it.z } >= 1 && seen.add(s.toSet()) }
+            .filter { s -> s.size >= 8 && s.maxOf { it.z } + 1 >= MIN_LAYERS && seen.add(s.toSet()) }
             .sortedBy { difficulty(it) } // stable: equal ones keep the order of the lists above
     }
 
@@ -121,9 +127,16 @@ object Levels {
         return big[(index - layouts.size) % big.size]
     }
 
-    /** How many different pictures a level uses: few at first, more later, never more than pairs. */
-    fun faceCountFor(level: Int, tileCount: Int): Int =
-        minOf(3 + (level - 1) / 4, Dealer.FACE_COUNT, tileCount / 2).coerceAtLeast(1)
+    /**
+     * How a level is dealt. As many different pictures as possible from the start, so most pictures are on
+     * two tiles only; pairs hidden better and better; after [SAFE_LEVELS], one trap more every 15 levels.
+     */
+    fun planFor(level: Int, tileCount: Int): Dealer.Plan {
+        val pairs = tileCount / 2
+        val traps = if (level <= SAFE_LEVELS) 0 else minOf(1 + (level - SAFE_LEVELS - 1) / 15, 6, maxOf(1, pairs / 5))
+        val hide = (0.5 + 0.05 * (level - 1)).coerceAtMost(1.0)
+        return Dealer.Plan(faces = minOf(Dealer.FACE_COUNT, pairs), traps = traps, hide = hide)
+    }
 
     private fun build(rows: List<String>, variant: Variant): List<Slot>? {
         val layers = ArrayList<List<Slot>>()

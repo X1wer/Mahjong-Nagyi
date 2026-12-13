@@ -3,34 +3,50 @@ package hu.ulpifex.mahjong.game
 import kotlin.random.Random
 
 /**
- * Puts faces on tiles so that the board can always be cleared, whichever two equal free tiles the player
- * takes together.
+ * Puts faces on tiles.
  *
- * The trick: we clear the board once ourselves, in rounds. Each round takes tiles that are free at that
- * moment, and every face goes to the tiles of one round only. Now look at any position in a game: the
- * earliest round that still has tiles on the board lies free (whatever lay on it belonged to earlier
- * rounds, which are gone), and each of its faces has an even number of tiles left (pairs are always taken
- * from the same face, and that face is nowhere else). So two equal free tiles are always there.
+ * We clear the board once ourselves, one group of tiles at a time, each group lying free at its turn, and
+ * give every group a face of its own. Such a board can be cleared whichever two equal free tiles the player
+ * takes together: in any position, the earliest group that still has tiles on the board lies free (whatever
+ * lay on it belonged to earlier groups, which are gone), and its face has an even number of tiles left, so
+ * two equal free tiles are always there.
+ *
+ * A trap breaks this on purpose. Its face gets two groups, A1 A2 and right after them B1 B2, where A2 is the
+ * last tile lying on B2. While A1, A2 and B1 lie free, taking A1 with B1 leaves A2 lying on B2, and those two
+ * can never be taken. Every other choice is fine, so whoever takes the tile lying on an equal one first never
+ * falls in. A trap is only set where A1 and B1 cannot lie free without A2, so all three are always in sight.
  */
 object Dealer {
     /** Both tile sets have this many different pictures. */
     const val FACE_COUNT = 24
 
+    /**
+     * How a level is dealt: [faces] different pictures (more only if the layout needs them), [traps] of them
+     * traps. [hide] goes from 0 to 1: how often the partner of a tile comes free only when that pair is next,
+     * so that fewer pairs are in sight at once.
+     */
+    data class Plan(val faces: Int, val traps: Int = 0, val hide: Double = 0.0)
+
     /** Whether the tiles of [slots] can be taken away two by two at all. */
     fun canBeCleared(slots: List<Slot>): Boolean =
-        slots.size % 2 == 0 && placeFaces(slots, List(slots.size / 2) { 2 }, Random(1)) != null
+        slots.size % 2 == 0 &&
+            arrange(Stacking(slots), List(slots.size / 2) { 2 }, 0, 0.0, Random(1), 300) != null
 
-    /**
-     * A new deal for a level, with [faceCount] different pictures chosen at random (more if the layout
-     * needs them).
-     */
-    fun deal(slots: List<Slot>, faceCount: Int, random: Random): List<Tile> {
+    /** A new deal for a level, with the pictures chosen at random. */
+    fun deal(slots: List<Slot>, plan: Plan, random: Random): List<Tile> {
+        val stacking = Stacking(slots)
         val pairs = slots.size / 2
-        val fewest = faceCount.coerceIn(1, maxOf(pairs, 1))
-        for (count in fewest..maxOf(fewest, minOf(FACE_COUNT, pairs))) {
-            val placed = placeFaces(slots, shareOut(pairs, count), random) ?: continue
-            val faces = (0 until FACE_COUNT).shuffled(random)
-            return slots.mapIndexed { i, slot -> Tile(i, slot, faces[placed[i]]) }
+        // If the plan does not work out, fewer traps, more faces and at last no hiding make it easier to deal.
+        for (hide in listOf(plan.hide, 0.0).distinct()) {
+            for (traps in plan.traps.coerceIn(0, (pairs - 1) / 2) downTo 0) {
+                val plain = pairs - 2 * traps
+                val fewest = (plan.faces - traps).coerceIn(1, plain)
+                for (count in fewest..maxOf(fewest, minOf(FACE_COUNT - traps, plain))) {
+                    val faceOf = arrange(stacking, shareOut(plain, count), traps, hide, random, 200) ?: continue
+                    val faces = (0 until FACE_COUNT).shuffled(random)
+                    return slots.mapIndexed { i, slot -> Tile(i, slot, faces[faceOf[i]]) }
+                }
+            }
         }
         error("This layout cannot be dealt")
     }
@@ -40,38 +56,96 @@ object Dealer {
         List(faceCount) { 2 * (pairs / faceCount + if (it < pairs % faceCount) 1 else 0) }
 
     /**
-     * Gives every tile one of the faces 0 until [sizes].size, face i to exactly sizes[i] tiles, in rounds as
-     * described above. Returns null if no way was found.
+     * Gives every tile a face as described above: face i (for i below sizes.size) to one group of sizes[i]
+     * tiles, and the [traps] faces after those to traps. Returns null if no way was found.
      */
-    private fun placeFaces(slots: List<Slot>, sizes: List<Int>, random: Random, attempts: Int = 300): IntArray? {
-        repeat(attempts) {
-            val faceOf = IntArray(slots.size)
-            val remaining = slots.indices.toMutableList()
-            // Bigger faces first, so that none is left over at the end without room for it.
-            val waiting = sizes.indices.shuffled(random).sortedByDescending { sizes[it] }.toMutableList()
-            while (remaining.isNotEmpty()) {
-                val present = remaining.map { slots[it] }
-                val free = remaining.filterTo(ArrayList()) { Rules.isFree(slots[it], present) }
-                var room = free.size
-                val round = ArrayList<Int>()
-                for (face in waiting) {
-                    if (sizes[face] <= room) {
-                        round += face
-                        room -= sizes[face]
-                    }
+    private fun arrange(
+        stacking: Stacking, sizes: List<Int>, traps: Int, hide: Double, random: Random, attempts: Int,
+    ): IntArray? {
+        repeat(attempts) { arrangeOnce(stacking, sizes, traps, hide, random)?.let { return it } }
+        return null
+    }
+
+    private fun arrangeOnce(stacking: Stacking, sizes: List<Int>, traps: Int, hide: Double, random: Random): IntArray? {
+        val n = stacking.size
+        val lying = IntArray(n) { stacking.over[it].size } // how many tiles still lie on each tile
+        val since = IntArray(n) // the turn each tile came free
+        val faceOf = IntArray(n) { -1 }
+        val free = (0 until n).filterTo(ArrayList()) { lying[it] == 0 }
+        // Bigger faces first, while there is room for them.
+        val waiting = sizes.indices.shuffled(random).sortedByDescending { sizes[it] }.toMutableList()
+        var trapsLeft = traps
+        var turn = 0
+        var left = n
+
+        fun take(tile: Int, face: Int) {
+            faceOf[tile] = face
+            free.remove(tile)
+            left--
+            for (t in stacking.under[tile]) {
+                if (--lying[t] == 0) {
+                    free += t
+                    since[t] = turn + 1
                 }
-                if (round.isEmpty()) break
-                for (face in round) {
-                    repeat(sizes[face]) {
-                        val tile = pickHighFirst(free, slots, random)
-                        free.remove(tile)
-                        remaining.remove(tile)
-                        faceOf[tile] = face
-                    }
-                }
-                waiting.removeAll(round)
             }
-            if (remaining.isEmpty()) return faceOf
+        }
+
+        while (left > 0) {
+            if (trapsLeft > 0 && random.nextInt(left / 2) < 2 * trapsLeft) {
+                val trap = findTrap(stacking, free, lying, random)
+                if (trap != null) {
+                    val face = sizes.size + traps - trapsLeft
+                    take(trap[0], face)
+                    take(trap[1], face)
+                    turn++
+                    take(trap[2], face)
+                    take(trap[3], face)
+                    turn++
+                    trapsLeft--
+                    continue
+                }
+            }
+            val next = waiting.firstOrNull { sizes[it] <= free.size } ?: return null
+            waiting.remove(next)
+            // The whole group is chosen before any of it is taken: it has to lie free all at once.
+            val group = ArrayList<Int>()
+            repeat(sizes[next]) { k ->
+                val choice = free.filter { it !in group }
+                group += when {
+                    random.nextDouble() >= hide -> pickHighFirst(choice, stacking.slots, random)
+                    // The tile that has just come free, with the one that has been waiting longest: their pair
+                    // was not in sight before.
+                    k == 0 -> choice.filter { since[it] == choice.maxOf { t -> since[t] } }.random(random)
+                    else -> choice.filter { since[it] == choice.minOf { t -> since[t] } }.random(random)
+                }
+            }
+            for (tile in group) take(tile, next)
+            turn++
+        }
+        return if (waiting.isEmpty() && trapsLeft == 0) faceOf else null
+    }
+
+    /**
+     * Tiles for a trap, as A1 A2 B1 B2 (see above), or null if there are none. B2 lies under A2 and under
+     * nothing else any more; A1, A2 and B1 are free. Whatever lay on A2 at the start also lay on A1 or B1, and
+     * whatever lay on B2 (but A2) also lay on one of the three: so whenever A1 and B1 lie free, A2 does too,
+     * with only A2 on B2, which lets the player see the fourth equal tile peeping out.
+     */
+    private fun findTrap(stacking: Stacking, free: List<Int>, lying: IntArray, random: Random): IntArray? {
+        if (free.size < 3) return null
+        val over = stacking.over
+        for (a2 in free.shuffled(random)) {
+            val b2 = stacking.under[a2].filter { lying[it] == 1 }.randomOrNull(random) ?: continue
+            val others = free.filter { it != a2 }
+            val options = ArrayList<IntArray>()
+            for (i in others.indices) for (j in i + 1 until others.size) {
+                val a1 = others[i]
+                val b1 = others[j]
+                val inSight = over[a2].all { it in over[a1] || it in over[b1] } &&
+                    over[b2].all { it == a2 || it in over[a1] || it in over[b1] || it in over[a2] }
+                if (inSight) options += intArrayOf(a1, a2, b1, b2)
+            }
+            options.randomOrNull(random)?.let { return it }
         }
         return null
     }
@@ -90,8 +164,8 @@ object Dealer {
     class Shuffled(val tiles: List<Tile>, val relocated: Boolean)
 
     /**
-     * Mixes the faces of the remaining tiles, again so that any two equal free tiles can be taken.
-     * If the tiles left lie so that this does not work (for example two tiles on top of each other),
+     * Mixes the faces of the remaining tiles so that any two equal free tiles can be taken: no traps after a
+     * shuffle. If the tiles left lie so that this does not work (for example two tiles on top of each other),
      * they are moved to a new, flat arrangement: then [Shuffled.relocated] is true.
      */
     fun reshuffle(tiles: List<Tile>, random: Random): Shuffled {
@@ -101,16 +175,16 @@ object Dealer {
         val sizes = faces.map { counts.getValue(it) }
         var slots = tiles.map { it.slot }
         var relocated = false
-        var placed = placeFaces(slots, sizes, random)
+        var placed = arrange(Stacking(slots), sizes, 0, 0.0, random, 300)
         if (placed == null) {
             slots = flatArrangement(tiles.size, Bounds.of(slots))
             relocated = true
-            placed = placeFaces(slots, sizes, random, attempts = 2000)
+            placed = arrange(Stacking(slots), sizes, 0, 0.0, random, 2000)
         }
         if (placed == null) {
-            // Never seen in practice: fall back to giving each pair a round of its own.
+            // Never seen in practice: fall back to giving each pair a turn of its own.
             val pairFaces = faces.flatMap { face -> List(counts.getValue(face) / 2) { face } }
-            val byPair = requireNotNull(placeFaces(slots, pairFaces.map { 2 }, random, attempts = 2000))
+            val byPair = requireNotNull(arrange(Stacking(slots), pairFaces.map { 2 }, 0, 0.0, random, 2000))
             return Shuffled(tiles.mapIndexed { i, t -> t.copy(slot = slots[i], face = pairFaces[byPair[i]]) }, relocated)
         }
         return Shuffled(tiles.mapIndexed { i, t -> t.copy(slot = slots[i], face = faces[placed[i]]) }, relocated)

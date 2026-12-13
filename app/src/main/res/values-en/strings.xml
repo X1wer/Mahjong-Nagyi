@@ -26,6 +26,7 @@
     <string name="msg_nothing_to_undo">Nothing to undo.</string>
     <string name="msg_hint">These two tiles match!</string>
     <string name="msg_no_pairs">No pair can be taken. Press Shuffle!</string>
+    <string name="msg_dead_end">This can no longer be finished. Undo or shuffle!</string>
 
     <string name="stuck_title">No more moves</string>
     <string name="stuck_text">There are no two matching free tiles. Shall I shuffle the tiles?</string>
@@ -52,11 +53,11 @@
 
     <string name="help_1">The tiles are stacked in a pyramid. Take them all off, two at a time, starting from the top.</string>
     <string name="help_2">Find two tiles that are the same. Tap one (it gets a yellow frame), then the other. Both disappear.</string>
-    <string name="help_any_pair">If a picture is on more than two tiles, any two of them match. However you pair them, you cannot get stuck.</string>
+    <string name="help_any_pair">If a picture is on more than two tiles, any two of them match. On the first 15 levels you cannot get stuck, however you pair them. After that, watch out: if a tile lies on an equal one, take the upper one first, or you may get stuck.</string>
     <string name="help_3">Only free tiles can be taken. A tile is free when no other tile lies on it, not even partly. What is next to it does not matter.</string>
     <string name="help_example">Here the top tile is free. The two below are not, because the top one partly lies on them:</string>
     <string name="help_4">Free tiles are white, the others greyish. This can be turned off in Settings.</string>
-    <string name="help_5">If you cannot find a pair, press Hint: a blue frame shows two tiles that match.</string>
+    <string name="help_5">If you cannot find a pair, press Hint: a blue frame shows two matching tiles that will not get you stuck.</string>
     <string name="help_6">Undo takes back the last move. Shuffle mixes the tiles that are left.</string>
     <string name="help_7">Every level can be finished, there is no time limit, and the game remembers where you are.</string>
 </resources>

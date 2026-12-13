@@ -13,16 +13,22 @@ grandmother ("nagyi" in Hungarian) whose eyesight is very weak.
 
 ## Features
 
-- **187 pyramid levels** (from 8 to 74 tiles, 2–5 layers): from the very first level the tiles are stacked
+- **151 pyramid levels** (from 12 to 74 tiles, 3–5 layers): from the very first level the tiles are stacked
   in a pyramid. Each layer sits half a tile off the one below, so an upper tile half covers two or four
   tiles under it, and the layers get smaller towards the top. Then it goes on endlessly.
 - **Simple rule:** a tile can be taken when no other tile lies on it, not even partly; what is next to it
   does not matter.
-- **No dead ends:** if a picture has several pairs (say four suns), any two of them match, and however you
-  pair them the level can still be finished. The game deals the pictures so that this always holds: it
-  takes the pyramid apart itself in rounds, always taking free tiles only, and puts every copy of a picture
-  into the same round. In any position the tiles of the earliest round still on the board are free and each
-  of their pictures has an even number left, so there are always two equal free tiles.
+- **Attention needed from the start:** as many different pictures as possible (up to 24), so most pictures
+  are on two tiles only, and the partner of a tile mostly comes free just when its turn comes: few pairs are
+  in sight at once. If a picture has several pairs (say four suns), any two of them match.
+- **No dead ends on the first 15 levels:** however you pair the tiles, the level can still be finished. The
+  game takes the pyramid apart itself, group by group, each group free all at once, and gives every group a
+  picture of its own. In any position the tiles of the earliest group still on the board are free and an
+  even number of them is left, so there are always two equal free tiles.
+- **Traps from level 16,** one more every 15 levels (6 at most): four equal tiles, one lying on another.
+  While three are in sight, the wrong choice is the one that leaves the upper tile on its equal below: those
+  two can never be taken. A trap is always in sight (when the other two are free, so is the upper one, with
+  only it on the lower one) and can be avoided by taking the upper tile first. Every level can be finished.
 - **Big tiles:** at most 5 tiles in a row and 6 rows, so the tiles stay large on a phone. Neighbouring stacks
   differ by at most one layer, so nothing reaches into the picture of a tile you can take.
 - **Clear signals:** tiles you can take are white with a bold edge; the others are greyish, but their
@@ -31,8 +37,9 @@ grandmother ("nagyi" in Hungarian) whose eyesight is very weak.
   large type in a band above the board.
 - **Two tile sets** in Settings: *Pictures* (24 simple, colourful drawings with thick outlines: heart,
   sun, drop, house, mushroom…) and *Traditional* (dots, bamboo, characters, winds, dragons).
-- **Hint** (shows the highest pair you can take), **Undo** (unlimited), **Shuffle** (again with no dead
-  ends; moves the tiles if needed).
+- **Hint:** looks ahead and shows a pair (the highest) that will not get you stuck; if not all tiles can be
+  taken any more, it says to undo or shuffle. **Undo** (unlimited), **Shuffle** (no dead ends and no traps
+  after it; moves the tiles if needed).
 - Three backgrounds (green, dark, light), sounds, vibration – all optional.
 - The screen stays on during a game; the game is saved after every move and continues where it stopped.
 - Text stays inside the buttons even with a large system font size.
@@ -63,8 +70,9 @@ signing certificate: `15e79b9b2b9633c9d75a226d03edb489d3f013df3410df58d45aba2616
 
 ## Layout
 
-- `game/` – rules and hint (`Model.kt`), dead-end-free deals and shuffles (`Dealer.kt`), levels
-  (`Levels.kt`), saving (`SaveFormat.kt`); covered by JVM tests (random-pairing playthroughs on every level).
+- `game/` – rules (`Model.kt`), deals with traps and shuffles (`Dealer.kt`), the look-ahead hint
+  (`Solver.kt`), levels (`Levels.kt`), saving (`SaveFormat.kt`); covered by JVM tests (random-pairing
+  playthroughs, every level played through with hints, trap checks).
 - `ui/` – Jetpack Compose screens, board drawing (`BoardView.kt`) and the tile pictures (`FaceArt.kt`,
   every picture drawn in code, no external artwork).
 
