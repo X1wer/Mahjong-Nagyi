@@ -84,9 +84,13 @@ object LevelAccess {
         }
     }
 
+    /** Levels open on a fresh install (the user's decision, 2026-12-22: "Yes, 10 levels"). */
+    const val FRESH_START_LEVELS = 10
+
     /**
-     * The highest level the player could play before the points came, kept open once: the level after the last one
-     * finished ([reached]), or the saved game's level if that is higher.
+     * The levels open from the start, taken over once (at the first start of 1.5.1 or later): the level after the
+     * last one finished ([reached]) or the saved game's level, whichever is higher, but at least
+     * [FRESH_START_LEVELS].
      */
-    fun alreadyOpen(reached: Int, savedLevel: Int?): Int = maxOf(reached, savedLevel ?: 1, 1)
+    fun alreadyOpen(reached: Int, savedLevel: Int?): Int = maxOf(reached, savedLevel ?: 1, FRESH_START_LEVELS)
 }

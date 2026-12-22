@@ -91,5 +91,5 @@
     <string name="help_5">Ha nem találsz párt, nyomd meg a Súgó gombot: kék kerettel megmutat két összeillő követ, amelyekkel nem akadsz el.</string>
     <string name="help_6">A Vissza gomb visszavonja az utolsó lépést. A Keverés gomb összekeveri a megmaradt köveket.</string>
     <string name="help_7">Minden szint végigvihető, nincs időkorlát, és a játék megjegyzi, hol tartasz.</string>
-    <string name="help_levels">Naponta 2 új szint ingyen nyílik. Továbbiakat a Sétapont lépésszámlálóval nyithatsz: sétával pontokat gyűjtesz, és egy pont 10 új szintet nyit. A kész szinteket bármikor ingyen újra játszhatod.</string>
+    <string name="help_levels">Az első 10 szint mindig nyitva van. Utána naponta 2 új szint ingyen nyílik. Továbbiakat a Sétapont lépésszámlálóval nyithatsz: sétával pontokat gyűjtesz, és egy pont 10 új szintet nyit. A kész szinteket bármikor ingyen újra játszhatod.</string>
 </resources>

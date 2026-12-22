@@ -16,7 +16,7 @@ nagymamának készült, akinek nagyon gyenge a látása.
 - **151 piramis-szint** (12 kőtől 74-ig, 3–5 réteg): a kövek már az első szinttől piramisba vannak rakva.
   Minden réteg fél kővel elcsúszva ül az alatta lévőn, így egy felső kő két vagy négy alsót takar félig,
   és felfelé egyre kisebbek a rétegek. Utána végtelenül folytatódik.
-- **Új szintek naponta és sétával (1.5.0-tól):** naponta 2 új szint ingyen nyílik. Továbbiakat a
+- **Új szintek naponta és sétával (1.5.0-tól):** egy új telepítésnél az első 10 szint nyitva van, utána naponta 2 új szint ingyen nyílik. Továbbiakat a
   [Sétapont](https://github.com/X1wer/Setapont) lépésszámláló pontjaiból lehet nyitni: 1000 lépés 1 pont,
   1 pont a következő 10 szintet nyitja. Pont csak egy nagy Igen/Nem kérdés után fogy, és egy félbeszakadt
   vásárlás sem von le kétszer. A már elért szintek nyitva maradnak, a kész szintek ingyen újrajátszhatók, a

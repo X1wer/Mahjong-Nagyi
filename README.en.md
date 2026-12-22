@@ -16,7 +16,7 @@ grandmother ("nagyi" in Hungarian) whose eyesight is very weak.
 - **151 pyramid levels** (from 12 to 74 tiles, 3–5 layers): from the very first level the tiles are stacked
   in a pyramid. Each layer sits half a tile off the one below, so an upper tile half covers two or four
   tiles under it, and the layers get smaller towards the top. Then it goes on endlessly.
-- **New levels every day and by walking (from 1.5.0):** 2 new levels open for free every day. More can be
+- **New levels every day and by walking (from 1.5.0):** a fresh install starts with the first 10 levels open, then 2 new levels open for free every day. More can be
   opened with points from the [Sétapont](https://github.com/X1wer/Setapont) step counter: 1000 steps make
   1 point, and 1 point opens the next 10 levels. A point is spent only after a big Yes/No question, and an
   interrupted purchase never takes a point twice. The levels reached before stay open, finished levels can

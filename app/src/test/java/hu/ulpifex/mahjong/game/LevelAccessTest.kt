@@ -97,7 +97,15 @@ class LevelAccessTest {
         assertEquals(41, LevelAccess.alreadyOpen(reached = 41, savedLevel = 40))
         assertEquals(41, LevelAccess.alreadyOpen(reached = 41, savedLevel = null))
         assertEquals(12, LevelAccess.alreadyOpen(reached = 10, savedLevel = 12))
-        assertEquals(1, LevelAccess.alreadyOpen(reached = 1, savedLevel = null))
-        assertEquals(1, LevelAccess.alreadyOpen(reached = 0, savedLevel = null))
+        assertEquals(11, LevelAccess.alreadyOpen(reached = 11, savedLevel = null))
+    }
+
+    @Test
+    fun `a fresh install starts with 10 open levels`() {
+        assertEquals(10, LevelAccess.alreadyOpen(reached = 1, savedLevel = null))
+        assertEquals(10, LevelAccess.alreadyOpen(reached = 0, savedLevel = null))
+        assertEquals(10, LevelAccess.alreadyOpen(reached = 4, savedLevel = 5))
+        // Then level 11 comes from the day's free ones.
+        assertEquals(LevelAccess.Step.UseFree, LevelAccess.step(11, LevelAccess.alreadyOpen(1, null), 2))
     }
 }

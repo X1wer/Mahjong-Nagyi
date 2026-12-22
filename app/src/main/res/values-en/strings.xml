@@ -91,5 +91,5 @@
     <string name="help_5">If you cannot find a pair, press Hint: a blue frame shows two matching tiles that will not get you stuck.</string>
     <string name="help_6">Undo takes back the last move. Shuffle mixes the tiles that are left.</string>
     <string name="help_7">Every level can be finished, there is no time limit, and the game remembers where you are.</string>
-    <string name="help_levels">Every day 2 new levels open for free. You can open more with the Sétapont step counter: walking earns points, and one point opens 10 new levels. Finished levels can be played again any time, for free.</string>
+    <string name="help_levels">The first 10 levels are always open. After that, 2 new levels open for free every day. You can open more with the Sétapont step counter: walking earns points, and one point opens 10 new levels. Finished levels can be played again any time, for free.</string>
 </resources>
