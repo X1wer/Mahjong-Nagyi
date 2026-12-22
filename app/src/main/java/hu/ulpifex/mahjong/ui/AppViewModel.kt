@@ -59,6 +59,9 @@ sealed interface AccessDialog {
     data class Ask(val level: Int, val first: Int, val last: Int, val balance: Int) : AccessDialog
     data object NotAvailable : AccessDialog
     data object TryLater : AccessDialog
+
+    /** An earlier purchase is unsettled and Sétapont cannot tell now whether it was booked. */
+    data object PendingTryLater : AccessDialog
 }
 
 sealed interface GameEvent {
@@ -197,7 +200,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 buying = false
             }
             openUpTo = gate.unlockedUpTo
-            when (val outcome = LevelAccess.outcome(spend)) {
+            when (val outcome = LevelAccess.outcome(spend, gate.hasPendingPurchase)) {
                 is LevelAccess.Outcome.Opened -> {
                     access = null
                     if (gate.isOpen(ask.level)) startLevel(ask.level)
@@ -211,6 +214,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     }
                     access = AccessDialog.TryLater
                 }
+                LevelAccess.Outcome.PendingTryLater -> access = AccessDialog.PendingTryLater
             }
         }
     }

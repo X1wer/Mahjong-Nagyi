@@ -57,6 +57,7 @@
     <string name="access_not_enough">Nincs elég pontod. A kész szinteket bármikor újra játszhatod.</string>
     <string name="access_not_available">A Sétapont most nem érhető el.</string>
     <string name="access_try_later">Most nem sikerült. Próbáld újra egy kicsit később.</string>
+    <string name="access_pending">A Sétapont most nem érhető el. Próbáld újra egy kicsit később.</string>
 
     <string name="stuck_title">Elakadtál</string>
     <string name="stuck_text">Most nincs két egyforma szabad kő. Összekeverjem a köveket?</string>

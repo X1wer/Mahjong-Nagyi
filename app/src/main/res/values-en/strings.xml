@@ -57,6 +57,7 @@
     <string name="access_not_enough">Not enough points. Finished levels can be played again any time.</string>
     <string name="access_not_available">Sétapont cannot be reached now.</string>
     <string name="access_try_later">It did not work this time. Try again a little later.</string>
+    <string name="access_pending">Sétapont cannot be reached now. Try again a little later.</string>
 
     <string name="stuck_title">No more moves</string>
     <string name="stuck_text">There are no two matching free tiles. Shall I shuffle the tiles?</string>

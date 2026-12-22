@@ -65,20 +65,31 @@ class LevelAccessTest {
     @Test
     fun `a booked purchase opens its levels`() {
         val ok = SetapontClient.Spend(Result.OK, balance = 2, firstLevel = 41, levels = 10)
-        assertEquals(Outcome.Opened(41, 50, 2), LevelAccess.outcome(ok))
+        assertEquals(Outcome.Opened(41, 50, 2), LevelAccess.outcome(ok, pending = false))
         // An interrupted purchase settled later: the same levels, and no point was taken again.
-        assertEquals(Outcome.Opened(41, 50, 2), LevelAccess.outcome(ok.copy(result = Result.ALREADY_DONE)))
+        assertEquals(Outcome.Opened(41, 50, 2), LevelAccess.outcome(ok.copy(result = Result.ALREADY_DONE), pending = false))
     }
 
     @Test
     fun `a refused purchase opens nothing`() {
-        fun outcome(result: Result) = LevelAccess.outcome(SetapontClient.Spend(result, 0, 41, 0))
+        fun outcome(result: Result) = LevelAccess.outcome(SetapontClient.Spend(result, 0, 41, 0), pending = false)
         assertEquals(Outcome.NotEnough, outcome(Result.NOT_ENOUGH_POINTS))
         assertEquals(Outcome.NotAvailable, outcome(Result.NOT_INSTALLED))
         assertEquals(Outcome.NotAvailable, outcome(Result.NOT_ALLOWED))
         assertEquals(Outcome.TryLater, outcome(Result.UNAVAILABLE))
         assertEquals(Outcome.TryLater, outcome(Result.BAD_REQUEST))
         assertEquals(Outcome.TryLater, outcome(Result.NOT_FOUND))
+    }
+
+    @Test
+    fun `while an earlier purchase is unsettled the player is asked to try again later`() {
+        // Sétapont is being updated or cannot be reached: the earlier purchase may already have cost a point.
+        for (result in listOf(Result.UNAVAILABLE, Result.NOT_INSTALLED, Result.NOT_ALLOWED, Result.BAD_REQUEST)) {
+            assertEquals(result.name, Outcome.PendingTryLater, LevelAccess.outcome(SetapontClient.Spend(result, 0, 41, 0), pending = true))
+        }
+        // Once it is settled, its levels open, whatever is still pending.
+        val settled = SetapontClient.Spend(Result.ALREADY_DONE, balance = 3, firstLevel = 41, levels = 10)
+        assertEquals(Outcome.Opened(41, 50, 3), LevelAccess.outcome(settled, pending = true))
     }
 
     @Test

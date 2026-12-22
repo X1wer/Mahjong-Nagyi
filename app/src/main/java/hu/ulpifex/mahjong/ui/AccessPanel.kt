@@ -89,4 +89,5 @@ private fun accessText(dialog: AccessDialog): String = when (dialog) {
     } ?: stringResource(R.string.access_not_enough)
     AccessDialog.NotAvailable -> stringResource(R.string.access_not_available)
     AccessDialog.TryLater -> stringResource(R.string.access_try_later)
+    AccessDialog.PendingTryLater -> stringResource(R.string.access_pending)
 }

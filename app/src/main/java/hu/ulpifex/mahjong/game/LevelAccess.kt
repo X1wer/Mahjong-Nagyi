@@ -62,14 +62,26 @@ object LevelAccess {
 
         /** The outcome is not known yet; the gate settles it later, never spending twice. */
         data object TryLater : Outcome
+
+        /**
+         * An earlier purchase is still unsettled and Sétapont cannot tell now whether it was booked (it is being
+         * updated, say). No new purchase starts until it can: the point may already be spent.
+         */
+        data object PendingTryLater : Outcome
     }
 
-    fun outcome(spend: SetapontClient.Spend): Outcome = when (spend.result) {
-        // ALREADY_DONE: an interrupted purchase was settled, its levels are open and no new point was spent.
-        Result.OK, Result.ALREADY_DONE -> Outcome.Opened(spend.firstLevel, spend.lastLevel, spend.balance)
-        Result.NOT_ENOUGH_POINTS -> Outcome.NotEnough
-        Result.NOT_INSTALLED, Result.NOT_ALLOWED -> Outcome.NotAvailable
-        Result.UNAVAILABLE, Result.BAD_REQUEST, Result.NOT_FOUND -> Outcome.TryLater
+    /** What a purchase ended with; [pending]: the gate still keeps an unsettled purchase afterwards. */
+    fun outcome(spend: SetapontClient.Spend, pending: Boolean): Outcome {
+        val result = spend.result
+        return when {
+            // ALREADY_DONE: an interrupted purchase was settled, its levels are open and no new point was spent.
+            result == Result.OK || result == Result.ALREADY_DONE ->
+                Outcome.Opened(spend.firstLevel, spend.lastLevel, spend.balance)
+            pending -> Outcome.PendingTryLater
+            result == Result.NOT_ENOUGH_POINTS -> Outcome.NotEnough
+            result == Result.NOT_INSTALLED || result == Result.NOT_ALLOWED -> Outcome.NotAvailable
+            else -> Outcome.TryLater // UNAVAILABLE, BAD_REQUEST, NOT_FOUND
+        }
     }
 
     /**
