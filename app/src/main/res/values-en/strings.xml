@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Mahjong</string>
 
     <string name="level_n">Level %1$d</string>
@@ -27,6 +27,36 @@
     <string name="msg_hint">These two tiles match!</string>
     <string name="msg_no_pairs">No pair can be taken. Press Shuffle!</string>
     <string name="msg_dead_end">This can no longer be finished. Undo or shuffle!</string>
+    <plurals name="msg_free_level_more">
+        <item quantity="one">Free new level. %1$d more free level today.</item>
+        <item quantity="other">Free new level. %1$d more free levels today.</item>
+    </plurals>
+    <string name="msg_free_level_last">Free new level. That was today\'s last free one.</string>
+    <plurals name="msg_opened">
+        <item quantity="one">Levels %1$d–%2$d are open. %3$d point left.</item>
+        <item quantity="other">Levels %1$d–%2$d are open. %3$d points left.</item>
+    </plurals>
+
+    <!-- At a locked level (Sétapont: the step counter whose points open new levels). -->
+    <string name="access_ask_title">New levels</string>
+    <plurals name="access_ask">
+        <item quantity="one">Open the next %1$d levels (%2$d–%3$d)? It costs 1 point. You have %4$d point now.</item>
+        <item quantity="other">Open the next %1$d levels (%2$d–%3$d)? It costs 1 point. You have %4$d points now.</item>
+    </plurals>
+    <string name="access_yes">Yes, open them for 1\u00A0point</string>
+    <string name="access_no">No</string>
+    <string name="access_wait">One moment…</string>
+    <string name="access_ok">OK</string>
+    <string name="access_open_setapont">Open Sétapont</string>
+    <string name="access_open_first" tools:ignore="PluralsCandidate">This level is still locked. Open level %1$d first.</string>
+    <string name="access_no_setapont">Today\'s free levels are used up. Tomorrow there will be 2 again. With the Sétapont step counter you can open more by walking. Finished levels can be played again any time.</string>
+    <plurals name="access_not_enough_steps">
+        <item quantity="one">Not enough points. %1$d more step to the next point. Until then, finished levels can be played again any time.</item>
+        <item quantity="other">Not enough points. %1$d more steps to the next point. Until then, finished levels can be played again any time.</item>
+    </plurals>
+    <string name="access_not_enough">Not enough points. Finished levels can be played again any time.</string>
+    <string name="access_not_available">Sétapont cannot be reached now.</string>
+    <string name="access_try_later">It did not work this time. Try again a little later.</string>
 
     <string name="stuck_title">No more moves</string>
     <string name="stuck_text">There are no two matching free tiles. Shall I shuffle the tiles?</string>
@@ -60,4 +90,5 @@
     <string name="help_5">If you cannot find a pair, press Hint: a blue frame shows two matching tiles that will not get you stuck.</string>
     <string name="help_6">Undo takes back the last move. Shuffle mixes the tiles that are left.</string>
     <string name="help_7">Every level can be finished, there is no time limit, and the game remembers where you are.</string>
+    <string name="help_levels">Every day 2 new levels open for free. You can open more with the Sétapont step counter: walking earns points, and one point opens 10 new levels. Finished levels can be played again any time, for free.</string>
 </resources>

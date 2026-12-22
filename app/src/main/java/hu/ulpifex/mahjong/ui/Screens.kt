@@ -98,7 +98,8 @@ fun HomeScreen(vm: AppViewModel) {
 
 @Composable
 fun LevelsScreen(vm: AppViewModel) {
-    val count = maxOf(Levels.craftedCount, vm.unlocked)
+    // Past the crafted levels the game goes on: show the open ones and the first locked one.
+    val count = maxOf(Levels.craftedCount, vm.openUpTo + 1, vm.reached)
     val state = rememberLazyGridState(initialFirstVisibleItemIndex = (vm.nextLevel - 7).coerceAtLeast(0))
     Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
         ScreenHeader(stringResource(R.string.levels), vm::back)
@@ -114,7 +115,7 @@ fun LevelsScreen(vm: AppViewModel) {
                 val level = i + 1
                 LevelCell(
                     level = level,
-                    unlocked = level <= vm.unlocked,
+                    unlocked = level <= vm.openUpTo,
                     done = level in vm.completed,
                     current = level == vm.nextLevel,
                     onClick = { vm.playLevel(level) },
@@ -144,7 +145,8 @@ private fun LevelCell(level: Int, unlocked: Boolean, done: Boolean, current: Boo
             .clip(shape)
             .background(background)
             .border(if (current) 5.dp else 0.dp, if (current) p.text else Color.Transparent, shape)
-            .clickable(enabled = unlocked, role = Role.Button, onClick = onClick),
+            // A locked one answers too: it opens (free or for a point) or tells which one comes first.
+            .clickable(role = Role.Button, onClick = onClick),
     ) {
         Text(
             level.toString(),
@@ -347,6 +349,7 @@ fun HelpScreen(vm: AppViewModel) {
             HelpText(R.string.help_5)
             HelpText(R.string.help_6)
             HelpText(R.string.help_7)
+            HelpText(R.string.help_levels)
         }
     }
 }

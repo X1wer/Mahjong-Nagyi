@@ -27,6 +27,36 @@
     <string name="msg_hint">Ez a két kő összeillik!</string>
     <string name="msg_no_pairs">Nincs levehető pár. Nyomd meg a Keverés gombot!</string>
     <string name="msg_dead_end">Így már nem lehet befejezni. Lépj vissza vagy keverj!</string>
+    <plurals name="msg_free_level_more">
+        <item quantity="one">Ingyenes új szint. Ma még %1$d ingyenes szinted van.</item>
+        <item quantity="other">Ingyenes új szint. Ma még %1$d ingyenes szinted van.</item>
+    </plurals>
+    <string name="msg_free_level_last">Ingyenes új szint. Mára ez volt az utolsó ingyenes.</string>
+    <plurals name="msg_opened">
+        <item quantity="one">Nyitva: %1$d–%2$d. szint. Maradt %3$d pontod.</item>
+        <item quantity="other">Nyitva: %1$d–%2$d. szint. Maradt %3$d pontod.</item>
+    </plurals>
+
+    <!-- At a locked level (Sétapont: the step counter whose points open new levels). -->
+    <string name="access_ask_title">Új szintek</string>
+    <plurals name="access_ask">
+        <item quantity="one">Megnyitod a következő %1$d szintet (%2$d–%3$d.)? Ez 1 pontba kerül. Most %4$d pontod van.</item>
+        <item quantity="other">Megnyitod a következő %1$d szintet (%2$d–%3$d.)? Ez 1 pontba kerül. Most %4$d pontod van.</item>
+    </plurals>
+    <string name="access_yes">Igen, megnyitom 1\u00A0pontért</string>
+    <string name="access_no">Nem</string>
+    <string name="access_wait">Egy pillanat…</string>
+    <string name="access_ok">Rendben</string>
+    <string name="access_open_setapont">Sétapont megnyitása</string>
+    <string name="access_open_first">Ez a szint még zárva van. Előbb ezt nyisd meg: %1$d.\u00A0szint.</string>
+    <string name="access_no_setapont">Mára elfogytak az ingyenes szintek. Holnap újra lesz 2. A Sétapont lépésszámlálóval sétálva továbbiakat nyithatsz. A kész szinteket bármikor újra játszhatod.</string>
+    <plurals name="access_not_enough_steps">
+        <item quantity="one">Nincs elég pontod. Még %1$d lépés kell a következő ponthoz. Addig a kész szinteket bármikor újra játszhatod.</item>
+        <item quantity="other">Nincs elég pontod. Még %1$d lépés kell a következő ponthoz. Addig a kész szinteket bármikor újra játszhatod.</item>
+    </plurals>
+    <string name="access_not_enough">Nincs elég pontod. A kész szinteket bármikor újra játszhatod.</string>
+    <string name="access_not_available">A Sétapont most nem érhető el.</string>
+    <string name="access_try_later">Most nem sikerült. Próbáld újra egy kicsit később.</string>
 
     <string name="stuck_title">Elakadtál</string>
     <string name="stuck_text">Most nincs két egyforma szabad kő. Összekeverjem a köveket?</string>
@@ -60,4 +90,5 @@
     <string name="help_5">Ha nem találsz párt, nyomd meg a Súgó gombot: kék kerettel megmutat két összeillő követ, amelyekkel nem akadsz el.</string>
     <string name="help_6">A Vissza gomb visszavonja az utolsó lépést. A Keverés gomb összekeveri a megmaradt köveket.</string>
     <string name="help_7">Minden szint végigvihető, nincs időkorlát, és a játék megjegyzi, hol tartasz.</string>
+    <string name="help_levels">Naponta 2 új szint ingyen nyílik. Továbbiakat a Sétapont lépésszámlálóval nyithatsz: sétával pontokat gyűjtesz, és egy pont 10 új szintet nyit. A kész szinteket bármikor ingyen újra játszhatod.</string>
 </resources>

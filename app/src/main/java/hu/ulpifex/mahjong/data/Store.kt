@@ -41,8 +41,11 @@ class Store(context: Context) {
         putBoolean(KEY_VIBRATION, settings.vibration)
     }
 
-    /** The highest level that may be played. */
-    var unlocked: Int
+    /**
+     * The level after the highest one finished: where the player is. Up to 1.4.0 this was also the highest level
+     * that could be played; since 1.5.0 the open levels are kept by SetapontLevelGate (the key stays the same).
+     */
+    var reached: Int
         get() = prefs.getInt(KEY_UNLOCKED, 1).coerceAtLeast(1)
         set(value) = prefs.edit { putInt(KEY_UNLOCKED, value) }
 

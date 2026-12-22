@@ -17,8 +17,8 @@ android {
         // Android 7.0: grandparents' phones are often older ones.
         minSdk = 24
         targetSdk = 36
-        versionCode = 5
-        versionName = "1.4.0"
+        versionCode = 6
+        versionName = "1.5.0"
     }
 
     // Release signing only from environment variables: the keystore and its passwords are never stored in the

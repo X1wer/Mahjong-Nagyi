@@ -16,6 +16,11 @@ nagymamának készült, akinek nagyon gyenge a látása.
 - **151 piramis-szint** (12 kőtől 74-ig, 3–5 réteg): a kövek már az első szinttől piramisba vannak rakva.
   Minden réteg fél kővel elcsúszva ül az alatta lévőn, így egy felső kő két vagy négy alsót takar félig,
   és felfelé egyre kisebbek a rétegek. Utána végtelenül folytatódik.
+- **Új szintek naponta és sétával (1.5.0-tól):** naponta 2 új szint ingyen nyílik. Továbbiakat a
+  [Sétapont](https://github.com/X1wer/Setapont) lépésszámláló pontjaiból lehet nyitni: 1000 lépés 1 pont,
+  1 pont a következő 10 szintet nyitja. Pont csak egy nagy Igen/Nem kérdés után fogy, és egy félbeszakadt
+  vásárlás sem von le kétszer. A már elért szintek nyitva maradnak, a kész szintek ingyen újrajátszhatók, a
+  Súgó, a Vissza és a Keverés ingyenes. Sétapont nélkül is működik, akkor csak a napi 2 szint nyílik.
 - **Egyszerű szabály:** egy kő akkor levehető, ha nem fekszik rajta másik kő, még részben sem; hogy mellette
   mi van, az nem számít.
 - **Már az elejétől kell figyelni:** a lehető legtöbb különböző kép szerepel (legfeljebb 24), így a legtöbb
@@ -44,7 +49,8 @@ nagymamának készült, akinek nagyon gyenge a látása.
 - Játék közben nem sötétül el a képernyő; minden lépés után ment, ott folytatható, ahol abbamaradt.
 - A betűk akkor sem lógnak ki, ha a telefonon nagy betűméret van beállítva.
 - Magyar és angol felület (a telefon nyelvét követi, minden más nyelven magyar).
-- Teljesen offline: nincs internet-hozzáférés, reklám, analitika, fiók vagy engedélykérés.
+- Teljesen offline: nincs internet-hozzáférés, reklám, analitika, fiók vagy engedélykérés. A Sétapont a
+  telefonon belül, közvetlenül válaszol; a játék csak a pontegyenleget látja, lépésszámot nem.
 
 ## Követelmények
 
@@ -75,7 +81,10 @@ Az aláíró tanúsítvány SHA-256 ujjlenyomata:
 
 - `game/` – szabályok (`Model.kt`), osztás csapdákkal és keverés (`Dealer.kt`), előrenéző súgó
   (`Solver.kt`), szintek (`Levels.kt`), mentés (`SaveFormat.kt`); JVM-tesztekkel (véletlen párosítású
-  próbajátékok, súgóval végigjátszott szintek, a csapdák ellenőrzése).
+  próbajátékok, súgóval végigjátszott szintek, a csapdák ellenőrzése). A zárolt szinteknél a döntések:
+  `LevelAccess.kt`, szintén tesztekkel.
+- `hu/ulpifex/setapont/client/SetapontClient.kt` – a Sétapont kliense, a Sétapont repójából változtatás
+  nélkül átvéve (a pontok lekérdezése és elköltése, a Sétapont aláírásának ellenőrzésével).
 - `ui/` – Jetpack Compose képernyők, a tábla rajzolása (`BoardView.kt`) és a kövek képei (`FaceArt.kt`,
   minden kép kódból rajzolva, külső grafika nélkül).
 

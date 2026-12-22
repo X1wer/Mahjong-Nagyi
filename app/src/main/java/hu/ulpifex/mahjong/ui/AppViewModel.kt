@@ -1,6 +1,8 @@
 package hu.ulpifex.mahjong.ui
 
 import android.app.Application
+import android.content.Intent
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -11,10 +13,13 @@ import hu.ulpifex.mahjong.data.Settings
 import hu.ulpifex.mahjong.data.Store
 import hu.ulpifex.mahjong.game.Board
 import hu.ulpifex.mahjong.game.Dealer
+import hu.ulpifex.mahjong.game.LevelAccess
 import hu.ulpifex.mahjong.game.Levels
 import hu.ulpifex.mahjong.game.SavedGame
 import hu.ulpifex.mahjong.game.Solver
 import hu.ulpifex.mahjong.game.Tile
+import hu.ulpifex.setapont.client.SetapontClient
+import hu.ulpifex.setapont.client.SetapontLevelGate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -34,9 +39,27 @@ data class GameState(
     val won: Boolean = false,
 )
 
-enum class MessageKind { NOT_FREE, NOT_SAME, SHUFFLED, RELOCATED, NOTHING_TO_UNDO, HINT, NO_PAIRS, DEAD_END }
+enum class MessageKind {
+    NOT_FREE, NOT_SAME, SHUFFLED, RELOCATED, NOTHING_TO_UNDO, HINT, NO_PAIRS, DEAD_END,
 
-data class Message(val kind: MessageKind, val serial: Int)
+    /** A free new level was opened; args: how many free ones are left today. */
+    FREE_LEVEL,
+
+    /** A Sétapont point opened new levels; args: first, last, points left. */
+    OPENED,
+}
+
+data class Message(val kind: MessageKind, val serial: Int, val args: List<Int> = emptyList())
+
+/** The panel shown at a locked level. */
+sealed interface AccessDialog {
+    data class OpenFirst(val next: Int) : AccessDialog
+    data object NoSetapont : AccessDialog
+    data class NotEnough(val stepsToNextPoint: Int?) : AccessDialog
+    data class Ask(val level: Int, val first: Int, val last: Int, val balance: Int) : AccessDialog
+    data object NotAvailable : AccessDialog
+    data object TryLater : AccessDialog
+}
 
 sealed interface GameEvent {
     data class Matched(val a: Tile, val b: Tile) : GameEvent
@@ -48,12 +71,20 @@ sealed interface GameEvent {
 class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val store = Store(app)
     private val sounds = Sounds(app)
+    private val setapont = SetapontClient(app)
+    private val gate = SetapontLevelGate(app, setapont)
 
     var screen by mutableStateOf(Screen.HOME)
         private set
     var settings by mutableStateOf(store.loadSettings())
         private set
-    var unlocked by mutableIntStateOf(store.unlocked)
+
+    /** The level after the highest one finished. */
+    var reached by mutableIntStateOf(store.reached)
+        private set
+
+    /** The highest open level. */
+    var openUpTo by mutableIntStateOf(gate.unlockedUpTo)
         private set
     var completed by mutableStateOf(store.completed)
         private set
@@ -63,21 +94,38 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var canUndo by mutableStateOf(false)
         private set
+    var access by mutableStateOf<AccessDialog?>(null)
+        private set
+
+    /** Sétapont is being asked to spend a point. */
+    var buying by mutableStateOf(false)
+        private set
 
     private val history = ArrayList<List<Tile>>()
     private var serial = 0
     private var hintJob: Job? = null
+    private var accessJob: Job? = null
+    private val gateReady: Job
 
     private val _events = MutableSharedFlow<GameEvent>(extraBufferCapacity = 16)
     val events: SharedFlow<GameEvent> get() = _events
 
     init {
         sounds.enabled = settings.sound
-        store.loadGame()?.let { game = GameState(it.level, it.total, it.tiles) }
+        val saved = store.loadGame()
+        saved?.let { game = GameState(it.level, it.total, it.tiles) }
+        gateReady = viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                // Only the very first start counts: the levels played so far stay open (grandma is around 40).
+                gate.adoptOpenLevelsOnce(LevelAccess.alreadyOpen(store.reached, saved?.level))
+                gate.recoverPending()
+            }
+            openUpTo = gate.unlockedUpTo
+        }
     }
 
     /** The level the big button on the home screen opens. */
-    val nextLevel: Int get() = game?.takeIf { !it.won }?.level ?: unlocked
+    val nextLevel: Int get() = game?.takeIf { !it.won }?.level ?: reached
 
     val hasGameInProgress: Boolean get() = game?.let { !it.won } == true
 
@@ -96,15 +144,86 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun continueGame() {
-        if (hasGameInProgress) screen = Screen.GAME else startLevel(unlocked)
+        if (hasGameInProgress) screen = Screen.GAME else request(reached)
     }
 
     fun playLevel(level: Int) {
         val current = game
-        if (current != null && !current.won && current.level == level) screen = Screen.GAME else startLevel(level)
+        if (current != null && !current.won && current.level == level) screen = Screen.GAME else request(level)
     }
 
-    fun startLevel(level: Int) {
+    fun startNextLevel() = request((game?.level ?: 0) + 1)
+
+    /** Starts [level] if it is open; at a locked one opens a free level or asks about a Sétapont point. */
+    private fun request(level: Int) {
+        if (accessJob?.isActive == true) return
+        accessJob = viewModelScope.launch {
+            gateReady.join()
+            when (val step = LevelAccess.step(level, gate.unlockedUpTo, gate.freeLeftToday())) {
+                LevelAccess.Step.Play -> startLevel(level)
+                is LevelAccess.Step.OpenFirst -> access = AccessDialog.OpenFirst(step.next)
+                LevelAccess.Step.UseFree ->
+                    // False only if the day's free levels ran out just now (at midnight, say).
+                    if (withContext(Dispatchers.IO) { gate.openFreeLevel() }) {
+                        openUpTo = gate.unlockedUpTo
+                        startLevel(level)
+                        show(MessageKind.FREE_LEVEL, gate.freeLeftToday())
+                    } else {
+                        offerPoint(level)
+                    }
+                LevelAccess.Step.AskForPoint -> offerPoint(level)
+            }
+        }
+    }
+
+    private suspend fun offerPoint(level: Int) {
+        val status = withContext(Dispatchers.IO) { setapont.status() }
+        access = when (val offer = LevelAccess.offer(status, gate.unlockedUpTo + 1)) {
+            LevelAccess.Offer.NoSetapont -> AccessDialog.NoSetapont
+            is LevelAccess.Offer.NotEnough -> AccessDialog.NotEnough(offer.stepsToNextPoint)
+            is LevelAccess.Offer.Ask -> AccessDialog.Ask(level, offer.first, offer.last, offer.balance)
+        }
+    }
+
+    /** The player said yes: one Sétapont point for the next levels. */
+    fun buyLevels() {
+        val ask = access as? AccessDialog.Ask ?: return
+        if (accessJob?.isActive == true) return
+        accessJob = viewModelScope.launch {
+            buying = true
+            val spend = try {
+                withContext(Dispatchers.IO) { gate.buyLevels() }
+            } finally {
+                buying = false
+            }
+            openUpTo = gate.unlockedUpTo
+            when (val outcome = LevelAccess.outcome(spend)) {
+                is LevelAccess.Outcome.Opened -> {
+                    access = null
+                    if (gate.isOpen(ask.level)) startLevel(ask.level)
+                    show(MessageKind.OPENED, outcome.first, outcome.last, outcome.balance)
+                }
+                LevelAccess.Outcome.NotEnough -> access = AccessDialog.NotEnough(null)
+                LevelAccess.Outcome.NotAvailable -> access = AccessDialog.NotAvailable
+                LevelAccess.Outcome.TryLater -> {
+                    if (spend.result == SetapontClient.Result.BAD_REQUEST) {
+                        Log.w(TAG, "Sétapont refused the request as invalid (first level ${ask.first})")
+                    }
+                    access = AccessDialog.TryLater
+                }
+            }
+        }
+    }
+
+    /** No, or "OK" on a notice. Nothing is spent. */
+    fun dismissAccess() {
+        if (!buying) access = null
+    }
+
+    /** Opens Sétapont, to walk for points; null if it is not installed. */
+    fun setapontIntent(): Intent? = setapont.openIntent()
+
+    private fun startLevel(level: Int) {
         val slots = Levels.layoutFor(level)
         val tiles = Dealer.deal(slots, Levels.planFor(level, slots.size), Random.Default)
         history.clear()
@@ -114,8 +233,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         persist()
         screen = Screen.GAME
     }
-
-    fun startNextLevel() = startLevel((game?.level ?: 0) + 1)
 
     fun tap(id: Int) {
         val g = game ?: return
@@ -170,9 +287,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private fun completeLevel(level: Int) {
         completed = completed + level
         store.completed = completed
-        if (level + 1 > unlocked) {
-            unlocked = level + 1
-            store.unlocked = unlocked
+        // Finishing a level does not open the next one: that is the gate's job (free, or for a point).
+        if (level + 1 > reached) {
+            reached = level + 1
+            store.reached = reached
         }
     }
 
@@ -229,8 +347,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (message == shown) message = null
     }
 
-    private fun show(kind: MessageKind) {
-        message = Message(kind, ++serial)
+    private fun show(kind: MessageKind, vararg args: Int) {
+        message = Message(kind, ++serial, args.toList())
     }
 
     private fun persist() {
@@ -240,5 +358,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     override fun onCleared() {
         sounds.release()
+    }
+
+    private companion object {
+        const val TAG = "Mahjong"
     }
 }

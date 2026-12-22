@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- The Sétapont client is copied unchanged from the Sétapont repository: its style is not changed here. -->
+    <issue id="UseKtx">
+        <ignore path="src/main/java/hu/ulpifex/setapont/client/SetapontClient.kt" />
+    </issue>
+</lint>

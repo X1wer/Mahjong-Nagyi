@@ -8,9 +8,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,7 +21,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -49,7 +46,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.pluralStringResource
@@ -133,7 +129,8 @@ fun GameScreen(vm: AppViewModel) {
     val message = vm.message
     LaunchedEffect(message) {
         if (message != null) {
-            delay(3500)
+            // A new level opening is worth reading twice.
+            delay(if (message.kind == MessageKind.FREE_LEVEL || message.kind == MessageKind.OPENED) 6000 else 3500)
             vm.clearMessage(message)
         }
     }
@@ -169,7 +166,7 @@ fun GameScreen(vm: AppViewModel) {
 
         InfoLine(
             text = when {
-                message != null -> stringResource(message.kind.text)
+                message != null -> messageText(message)
                 game.won -> stringResource(R.string.win_text, game.level)
                 else -> pluralStringResource(R.plurals.pairs_left, game.tiles.size / 2, game.tiles.size / 2)
             },
@@ -214,17 +211,24 @@ fun GameScreen(vm: AppViewModel) {
     }
 }
 
-private val MessageKind.text: Int
-    get() = when (this) {
-        MessageKind.NOT_FREE -> R.string.msg_not_free
-        MessageKind.NOT_SAME -> R.string.msg_not_same
-        MessageKind.SHUFFLED -> R.string.msg_shuffled
-        MessageKind.RELOCATED -> R.string.msg_relocated
-        MessageKind.NOTHING_TO_UNDO -> R.string.msg_nothing_to_undo
-        MessageKind.HINT -> R.string.msg_hint
-        MessageKind.NO_PAIRS -> R.string.msg_no_pairs
-        MessageKind.DEAD_END -> R.string.msg_dead_end
+@Composable
+private fun messageText(message: Message): String {
+    val args = message.args
+    return when (message.kind) {
+        MessageKind.NOT_FREE -> stringResource(R.string.msg_not_free)
+        MessageKind.NOT_SAME -> stringResource(R.string.msg_not_same)
+        MessageKind.SHUFFLED -> stringResource(R.string.msg_shuffled)
+        MessageKind.RELOCATED -> stringResource(R.string.msg_relocated)
+        MessageKind.NOTHING_TO_UNDO -> stringResource(R.string.msg_nothing_to_undo)
+        MessageKind.HINT -> stringResource(R.string.msg_hint)
+        MessageKind.NO_PAIRS -> stringResource(R.string.msg_no_pairs)
+        MessageKind.DEAD_END -> stringResource(R.string.msg_dead_end)
+        MessageKind.FREE_LEVEL ->
+            if (args[0] > 0) pluralStringResource(R.plurals.msg_free_level_more, args[0], args[0])
+            else stringResource(R.string.msg_free_level_last)
+        MessageKind.OPENED -> pluralStringResource(R.plurals.msg_opened, args[2], args[0], args[1], args[2])
     }
+}
 
 /** One line under the top bar: the pairs left, or for a few seconds a message on a bright band. */
 @Composable
@@ -274,35 +278,6 @@ private fun ActionButton(
         Icon(icon, contentDescription = null, tint = p.onPrimary, modifier = Modifier.size(40.dp))
         Text(label, color = p.onPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1)
     }
-}
-
-/** Covers the board and swallows taps, so nothing happens behind a panel. */
-@Composable
-private fun Scrim(content: @Composable () -> Unit) {
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.55f))
-            .pointerInput(Unit) { detectTapGestures { } },
-        contentAlignment = Alignment.Center,
-    ) { content() }
-}
-
-@Composable
-private fun Panel(content: @Composable () -> Unit) {
-    val p = LocalPalette.current
-    val shape = RoundedCornerShape(26.dp)
-    Column(
-        Modifier
-            .padding(16.dp)
-            .widthIn(max = 520.dp)
-            .clip(shape)
-            .background(p.bar)
-            .border(3.dp, p.secondaryBorder, shape)
-            .padding(20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) { content() }
 }
 
 @Composable

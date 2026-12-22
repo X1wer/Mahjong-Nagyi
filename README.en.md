@@ -16,6 +16,11 @@ grandmother ("nagyi" in Hungarian) whose eyesight is very weak.
 - **151 pyramid levels** (from 12 to 74 tiles, 3–5 layers): from the very first level the tiles are stacked
   in a pyramid. Each layer sits half a tile off the one below, so an upper tile half covers two or four
   tiles under it, and the layers get smaller towards the top. Then it goes on endlessly.
+- **New levels every day and by walking (from 1.5.0):** 2 new levels open for free every day. More can be
+  opened with points from the [Sétapont](https://github.com/X1wer/Setapont) step counter: 1000 steps make
+  1 point, and 1 point opens the next 10 levels. A point is spent only after a big Yes/No question, and an
+  interrupted purchase never takes a point twice. The levels reached before stay open, finished levels can
+  be replayed for free, and Hint, Undo and Shuffle are free. Without Sétapont only the 2 daily levels open.
 - **Simple rule:** a tile can be taken when no other tile lies on it, not even partly; what is next to it
   does not matter.
 - **Attention needed from the start:** as many different pictures as possible (up to 24), so most pictures
@@ -44,7 +49,8 @@ grandmother ("nagyi" in Hungarian) whose eyesight is very weak.
 - The screen stays on during a game; the game is saved after every move and continues where it stopped.
 - Text stays inside the buttons even with a large system font size.
 - Hungarian and English (follows the phone's language; Hungarian for any other language).
-- Fully offline: no internet access, ads, analytics, account or permissions.
+- Fully offline: no internet access, ads, analytics, account or permissions. Sétapont answers directly on
+  the phone; the game sees only the point balance, never the step counts.
 
 ## Requirements
 
@@ -72,7 +78,10 @@ signing certificate: `15e79b9b2b9633c9d75a226d03edb489d3f013df3410df58d45aba2616
 
 - `game/` – rules (`Model.kt`), deals with traps and shuffles (`Dealer.kt`), the look-ahead hint
   (`Solver.kt`), levels (`Levels.kt`), saving (`SaveFormat.kt`); covered by JVM tests (random-pairing
-  playthroughs, every level played through with hints, trap checks).
+  playthroughs, every level played through with hints, trap checks). The decisions at a locked level:
+  `LevelAccess.kt`, also tested.
+- `hu/ulpifex/setapont/client/SetapontClient.kt` – the Sétapont client, copied unchanged from the Sétapont
+  repository (asks for and spends points, after checking Sétapont's signature).
 - `ui/` – Jetpack Compose screens, board drawing (`BoardView.kt`) and the tile pictures (`FaceArt.kt`,
   every picture drawn in code, no external artwork).
 

@@ -36,6 +36,8 @@ fun MahjongApp(vm: AppViewModel = viewModel()) {
     val capped = remember(density) { Density(density.density, density.fontScale.coerceAtMost(1.3f)) }
 
     BackHandler(enabled = vm.screen != Screen.HOME) { vm.back() }
+    // Declared later, so it comes first: Back closes the locked-level panel (that answers "no").
+    BackHandler(enabled = vm.access != null) { vm.dismissAccess() }
 
     CompositionLocalProvider(LocalDensity provides capped) {
         MahjongTheme(palette) {
@@ -47,6 +49,7 @@ fun MahjongApp(vm: AppViewModel = viewModel()) {
                     Screen.SETTINGS -> SettingsScreen(vm)
                     Screen.HELP -> HelpScreen(vm)
                 }
+                vm.access?.let { AccessPanel(vm, it) }
             }
         }
     }
