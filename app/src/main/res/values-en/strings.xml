@@ -37,7 +37,7 @@
         <item quantity="other">Levels %1$d–%2$d are open. %3$d points left.</item>
     </plurals>
 
-    <!-- At a locked level (Sétapont: the step counter whose points open new levels). -->
+    <!-- At a locked level (Walk Points, in Hungarian Sétappont: the step counter whose points open new levels). -->
     <string name="access_ask_title">New levels</string>
     <plurals name="access_ask">
         <item quantity="one">Open the next %1$d levels (%2$d–%3$d)? It costs 1 point. You have %4$d point now.</item>
@@ -47,17 +47,17 @@
     <string name="access_no">No</string>
     <string name="access_wait">One moment…</string>
     <string name="access_ok">OK</string>
-    <string name="access_open_setapont">Open Sétapont</string>
+    <string name="access_open_setapont">Open Walk Points</string>
     <string name="access_open_first" tools:ignore="PluralsCandidate">This level is still locked. Open level %1$d first.</string>
-    <string name="access_no_setapont">Today\'s free levels are used up. Tomorrow there will be 2 again. With the Sétapont step counter you can open more by walking. Finished levels can be played again any time.</string>
+    <string name="access_no_setapont">Today\'s free levels are used up. Tomorrow there will be 2 again. With the Walk Points step counter you can open more by walking. Finished levels can be played again any time.</string>
     <plurals name="access_not_enough_steps">
         <item quantity="one">Not enough points. %1$d more step to the next point. Until then, finished levels can be played again any time.</item>
         <item quantity="other">Not enough points. %1$d more steps to the next point. Until then, finished levels can be played again any time.</item>
     </plurals>
     <string name="access_not_enough">Not enough points. Finished levels can be played again any time.</string>
-    <string name="access_not_available">Sétapont cannot be reached now.</string>
+    <string name="access_not_available">Walk Points cannot be reached now.</string>
     <string name="access_try_later">It did not work this time. Try again a little later.</string>
-    <string name="access_pending">Sétapont cannot be reached now. Try again a little later.</string>
+    <string name="access_pending">Walk Points cannot be reached now. Try again a little later.</string>
 
     <string name="stuck_title">No more moves</string>
     <string name="stuck_text">There are no two matching free tiles. Shall I shuffle the tiles?</string>
@@ -91,5 +91,5 @@
     <string name="help_5">If you cannot find a pair, press Hint: a blue frame shows two matching tiles that will not get you stuck.</string>
     <string name="help_6">Undo takes back the last move. Shuffle mixes the tiles that are left.</string>
     <string name="help_7">Every level can be finished, there is no time limit, and the game remembers where you are.</string>
-    <string name="help_levels">The first 10 levels are always open. After that, 2 new levels open for free every day. You can open more with the Sétapont step counter: walking earns points, and one point opens 10 new levels. Finished levels can be played again any time, for free.</string>
+    <string name="help_levels">The first 10 levels are always open. After that, 2 new levels open for free every day. You can open more with the Walk Points step counter: walking earns points, and one point opens 10 new levels. Finished levels can be played again any time, for free.</string>
 </resources>
